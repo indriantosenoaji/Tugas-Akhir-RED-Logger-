@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Dashboard</title>
+  </head>
+  <body>
+    <!-- BAGIAN BARU: MODAL FORM -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" id="closeModalButton">&times;</span>
+            <h2>Mulai Sesi Pengukuran Baru</h2>
+            <form id="projectForm">
+                <label for="projectName">Nama Proyek:</label>
+                <input type="text" id="projectName" name="projectName" required>
+
+                <label for="userName">Nama User:</label>
+                <input type="text" id="userName" name="userName" required>
+
+                <label for="location">Lokasi (Teks):</label>
+                <input type="text" id="location" name="location" required>
+
+                <button type="submit" class="btn-start">Mulai & Simpan Sesi</button>
+            </form>
+        </div>
+    </div>
+    <!-- AKHIR BAGIAN BARU -->
+
+    <div class="container">
+        <h1>Live Dashboard</h1>
+        <div class="controls">
+            <button id="startButton" class="btn-start">Mulai Pengukuran</button>
+            <button id="finishButton" class="btn-finish">Selesai & Arsipkan</button>
+            <button id="dummyButton" class="btn-dummy">Kirim Data Dummy</button>
+        </div>
+        <div class="dashboard-grid">
+            <div class="map-container">
+                <h2>Peta Lokasi</h2>
+                <div id="map"></div>
+            </div>
+            <div class="wind-direction-container">
+                <h2>Arah Angin</h2>
+                <div class="compass">
+                    <div class="compass-arrow" id="windArrow"></div>
+                    <div class="direction north">U</div>
+                    <div class="direction east">T</div>
+                    <div class="direction south">S</div>
+                    <div class="direction west">B</div>
+                </div>
+                <div id="windDirectionText" class="wind-text">--</div>
+            </div>
+            <div class="chart-wrapper">
+                <h2>Grafik Iradiasi (W/m²)</h2>
+                <canvas id="iradiasiChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <h2>Grafik Suhu (°C) & Kelembapan (%)</h2>
+                <canvas id="suhuKelembapanChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <h2>Grafik Angin (m/s)</h2>
+                <canvas id="anginChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <h2>Grafik Kecepatan Air (m/s)</h2>
+                <canvas id="kecepatanAirChart"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <h2>Grafik Kedalaman Air (cm)</h2>
+                <canvas id="kedalamanAirChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
