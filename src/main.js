@@ -90,7 +90,7 @@ function updateUI(data) {
     tooltip: { trigger: 'axis', backgroundColor: 'rgba(36, 40, 59, 0.9)', borderColor: '#414868' },
     xAxis: { type: 'category', boundaryGap: false, data: labels },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: '#363b52' } } },
-    grid: { left: '3%', right: '8%', bottom: '18%', top: '15%', containLabel: true },
+    grid: { left: '3%', right: '8%', bottom: '27%', top: '8%', containLabel: true },
   };
   const createGradient = (color) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `${color}80` }, { offset: 1, color: `${color}00` }]);
 
