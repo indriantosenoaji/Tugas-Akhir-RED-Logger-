@@ -1,251 +1,186 @@
+/* --- CSS RESET & GLOBAL STYLES --- */
+:root {
+  --bg-primary: #1a1b26;
+  --bg-secondary: #24283b;
+  --text-primary: #c0caf5;
+  --text-secondary: #a9b1d6;
+  --border-color: rgba(65, 72, 104, 0.5);
+  --accent-green: #9ece6a;
+  --accent-red: #f7768e;
+  --accent-yellow: #e0af68;
+  --accent-blue: #7aa2f7;
+  --shadow-color: rgba(0, 0, 0, 0.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { 
+  height: 100%; 
+  overflow: hidden; /* Mencegah scroll di layar besar */ 
+}
+
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  background-color: #f4f7f6;
-  color: #333;
-  margin: 0;
-  padding: 0.5em;
-  height: 100vh;
-  overflow: hidden;
-}
-.container {
-  max-width: 100%;
-  height: 100vh;
-  margin: 0;
-  background: #fff;
-  padding: 0.5em;
-  border-radius: 0;
-  box-shadow: none;
-  display: flex;
-  flex-direction: column;
-}
-h1,
-h2 {
-  text-align: center;
-  color: #2c3e50;
-  margin: 0.3em 0;
-  font-size: 1.2em;
-}
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 0.5em;
-  margin-bottom: 0.5em;
-}
-.controls button {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 5px;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-.controls button:hover {
-  transform: scale(1.05);
-}
-.btn-start {
-  background-color: #27ae60;
-}
-.btn-finish {
-  background-color: #c0392b;
-}
-.btn-dummy {
-  background-color: #f39c12;
-}
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 0.5em;
-  flex: 1;
-  height: calc(100vh - 120px);
-}
-.map-container,
-.chart-wrapper,
-.wind-direction-container {
-  padding: 0.5em;
-  border-radius: 6px;
-  background: #fdfdfd;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-}
-.chart-wrapper canvas {
-  height: 180px !important;
-  max-height: 180px;
-  width: 100% !important;
-}
-.chart-wrapper {
-  min-height: 220px;
-  max-height: 220px;
-  overflow: hidden;
-}
-#map {
-  height: 200px;
-  border-radius: 5px;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
 }
 
-.wind-direction-container {
+/* --- LAYOUT UTAMA --- */
+.app-container {
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  padding: 1.5rem;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
-/* Gaya untuk Kompas */
+.app-header h1 { font-size: 1.75rem; font-weight: 600; }
+.controls { display: flex; gap: 0.75rem; }
+
+/* --- TOMBOL (BUTTONS) --- */
+.btn { padding: 0.6rem 1.2rem; border: none; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.5rem; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px var(--shadow-color); }
+.btn .icon { width: 16px; height: 16px; }
+.btn-start { background-color: var(--accent-green); color: #1a1b26; }
+.btn-finish { background-color: var(--accent-red); color: #1a1b26; }
+.btn-dummy { background-color: var(--accent-yellow); color: #1a1b26; }
+
+/* --- DASHBOARD GRID & CARDS --- */
+.dashboard-grid {
+  flex-grow: 1;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    "col-1  arah-angin  col-3"
+    "col-1  map         col-3"
+    "col-1  map         col-3";
+  min-height: 0;
+}
+
+.card {
+  background-color: rgba(36, 40, 59, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 30px var(--shadow-color); }
+
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.card-header h3 { font-size: 1rem; font-weight: 500; color: var(--text-secondary); display: flex; align-items: center; gap: 0.5rem; }
+.card-header .icon { width: 18px; height: 18px; stroke-width: 1.5px; opacity: 0.7; }
+
+.latest-value { font-size: 1.5rem; font-weight: 700; text-align: right; }
+.latest-value span { transition: color 0.3s ease; }
+.latest-value.updated span { color: var(--accent-green); }
+
+/* Penempatan kartu pada grid */
+#card-iradiasi, #card-angin, #card-kecepatan-air { display: flex; flex-direction: column; }
+#card-suhu, #card-kelembapan, #card-kedalaman-air { display: flex; flex-direction: column; }
+#card-iradiasi { grid-area: col-1; align-self: start; }
+#card-angin { grid-area: col-1; align-self: center; }
+#card-kecepatan-air { grid-area: col-1; align-self: end; }
+#card-suhu { grid-area: col-3; align-self: start; }
+#card-kelembapan { grid-area: col-3; align-self: center; }
+#card-kedalaman-air { grid-area: col-3; align-self: end; }
+#card-arah-angin { grid-area: arah-angin; }
+#card-map { grid-area: map; }
+
+/* --- KARTU PETA & ANGIN --- */
+.map-card { padding: 0; }
+#map { height: 100%; width: 100%; filter: grayscale(0.2) brightness(0.9); }
+
+.wind-card { align-items: center; justify-content: center; gap: 1rem; }
 .compass {
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background-color: #e9ecef;
-  border: 2px solid #ced4da;
+  background-color: var(--bg-primary);
+  border: 2px solid var(--border-color);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
-/* Gaya untuk Panah Arah Angin */
 .compass-arrow {
   width: 0;
   height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 45px solid #c0392b; /* Warna merah untuk panah */
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 48px solid var(--accent-red);
   position: absolute;
-  top: 3px;
+  top: 2px;
   transform-origin: bottom center;
-  transition: transform 0.5s ease-in-out; /* Animasi putaran */
+  transition: transform 0.5s ease-in-out;
 }
-
-/* Gaya untuk Teks Arah (U, T, S, B) */
 .direction {
   position: absolute;
   font-weight: bold;
-  color: #495057;
-  font-size: 0.8em;
+  color: var(--text-secondary);
+  font-size: 12px;
 }
-.north {
-  top: 3px;
-}
-.south {
-  bottom: 3px;
-}
-.east {
-  right: 6px;
-}
-.west {
-  left: 6px;
-}
+.north { top: 8px; }
+.south { bottom: 8px; }
+.east { right: 12px; }
+.west { left: 12px; }
+.wind-text { font-size: 1.2rem; font-weight: 600; }
 
-.wind-text {
-  margin-top: 0.5em;
-  font-size: 1em;
-  font-weight: 500;
-  color: #2c3e50;
-}
+/* --- KARTU GRAFIK --- */
+.chart-container { width: 100%; flex-grow: 1; min-height: 120px; }
 
-@media (max-width: 1200px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-  }
-}
+/* --- MODAL FORM --- */
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(26, 27, 38, 0.8); backdrop-filter: blur(5px); }
+.modal-content { background-color: var(--bg-secondary); margin: 15% auto; padding: 2rem; border: 1px solid var(--border-color); width: 90%; max-width: 500px; border-radius: 12px; position: relative; }
+.close-button { color: var(--text-secondary); position: absolute; top: 1rem; right: 1.5rem; font-size: 28px; font-weight: bold; cursor: pointer; transition: color 0.2s ease; }
+.close-button:hover { color: var(--text-primary); }
+#projectForm label { display: block; margin-top: 1rem; font-weight: 500; color: var(--text-secondary); }
+#projectForm input[type="text"] { width: 100%; padding: 0.75rem; margin-top: 0.5rem; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 8px; background-color: var(--bg-primary); color: var(--text-primary); font-size: 1rem; }
+#projectForm button { width: 100%; padding: 0.8rem; margin-top: 2rem; border-radius: 8px; font-size: 1rem; }
 
-@media (max-width: 768px) {
-  .dashboard-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-  }
-
-  .chart-wrapper canvas {
-    height: 140px !important;
-    max-height: 140px;
-  }
-
-  .chart-wrapper {
-    min-height: 180px;
-    max-height: 180px;
-  }
-
-  #map {
-    height: 150px;
-  }
-
-  .compass {
+/* --- RESPONSIVE DESIGN --- */
+@media (max-width: 1024px) {
+  body { overflow: auto; }
+  .app-container { height: auto; }
+  .dashboard-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-template-areas: "arah-angin arah-angin" "map map" "iradiasi suhu" "kecepatan-angin kelembapan" "kecepatan-air kedalaman-air"; }
+  #map { min-height: 300px; }
+  .chart-container { min-height: 200px; }
+  
+  /* ====================================================================== */
+  /* === PERBAIKAN UTAMA: Menghapus aturan ukuran kompas yang responsif === */
+  /* ====================================================================== */
+  /* Aturan-aturan di bawah ini dihapus agar ukuran kompas tetap 100px */
+  /* .compass {
     width: 80px;
     height: 80px;
   }
-
   .compass-arrow {
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-bottom: 35px solid #c0392b;
+    border-left-width: 6px;
+    border-right-width: 6px;
+    border-bottom-width: 38px;
+    top: 2px;
   }
-}
-
-/* -- Style untuk Modal Form -- */
-.modal {
-  display: none; /* Sembunyikan secara default */
-  position: fixed; 
-  z-index: 1000; 
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  overflow: auto; 
-  background-color: rgba(0,0,0,0.5); /* Latar belakang semi-transparan */
-}
-
-.modal-content {
-  background-color: #fefefe;
-  margin: 15% auto; 
-  padding: 20px;
-  border: 1px solid #888;
-  width: 80%;
-  max-width: 500px;
-  border-radius: 8px;
-  position: relative;
-}
-
-.close-button {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-}
-
-.close-button:hover,
-.close-button:focus {
-  color: black;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* Style untuk input form */
-#projectForm label {
-    display: block;
-    margin-top: 10px;
-    font-weight: 500;
-}
-
-#projectForm input[type="text"] {
-    width: 100%;
-    padding: 8px;
-    margin-top: 5px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-}
-
-#projectForm button {
-    width: 100%;
-    padding: 10px;
-    margin-top: 20px;
-    border: none;
-    border-radius: 5px;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
+  .direction {
+    font-size: 10px;
+  }
+  .north { top: 6px; }
+  .south { bottom: 6px; }
+  .east { right: 10px; }
+  .west { left: 10px; }
+  */
 }
