@@ -10,7 +10,6 @@ const MASTER_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbybL0ewK2EkJ
 let map;
 let marker;
 const charts = {};
-// Variabel untuk kompas manual
 let windArrow, windDirectionText;
 
 // --- FUNGSI UTAMA ---
@@ -24,22 +23,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // --- INISIALISASI ---
 function initializeMap() {
-  // Inisialisasi variabel kompas manual
   windArrow = document.getElementById("windArrow");
   windDirectionText = document.getElementById("windDirectionText");
-
-  map = L.map('map', { zoomControl: false }).setView([-5.3971, 105.2667], 13);
+  map = L.map('map', { zoomControl: false }).setView([-5.3971, 105.2667], 30);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
     maxZoom: 20
   }).addTo(map);
   marker = L.marker([-5.3971, 105.2667]).addTo(map);
 }
 
 function initializeCharts() {
-  // Hapus 'compassChart' dari daftar
   const chartIds = ['iradiasiChart', 'suhuChart', 'kelembapanChart', 'anginChart', 'kecepatanAirChart', 'kedalamanAirChart'];
   chartIds.forEach(id => {
     const chartDom = document.getElementById(id);
@@ -64,9 +59,17 @@ async function fetchAndUpdateDashboard() {
 }
 
 function updateUI(data) {
-  if (!data || data.length === 0) return;
+  // ======================================================================
+  // === PERBAIKAN UTAMA: Membaca struktur data baru dari backend ===
+  // ======================================================================
+  const { sessionInfo, timeSeriesData } = data;
 
-  const lastDataPoint = data[data.length - 1];
+  if (!timeSeriesData || timeSeriesData.length === 0) {
+    console.log("Tidak ada data pengukuran untuk ditampilkan.");
+    return;
+  }
+
+  const lastDataPoint = timeSeriesData[timeSeriesData.length - 1];
 
   // Update Nilai Terbaru
   updateValue('iradiasi', parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1));
@@ -77,20 +80,20 @@ function updateUI(data) {
   updateValue('kedalamanAir', parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1));
 
   // Ekstrak data untuk grafik
-  const labels = data.map(d => new Date(d.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
-  const iradiasiData = data.map(d => d.IradiasiWm2);
-  const suhuData = data.map(d => d.SuhuC);
-  const kelembapanData = data.map(d => d.Kelembapan);
-  const anginData = data.map(d => d.Kecepatananginms);
-  const kecepatanAirData = data.map(d => d.KecepatanAirms);
-  const kedalamanAirData = data.map(d => d.KedalamanAircm);
+  const labels = timeSeriesData.map(d => new Date(d.Waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
+  const iradiasiData = timeSeriesData.map(d => d.IradiasiWm2);
+  const suhuData = timeSeriesData.map(d => d.SuhuC);
+  const kelembapanData = timeSeriesData.map(d => d.Kelembapan);
+  const anginData = timeSeriesData.map(d => d.Kecepatananginms);
+  const kecepatanAirData = timeSeriesData.map(d => d.KecepatanAirms);
+  const kedalamanAirData = timeSeriesData.map(d => d.KedalamanAircm);
 
   // Update ECharts
   const baseChartOption = {
     tooltip: { trigger: 'axis', backgroundColor: 'rgba(36, 40, 59, 0.9)', borderColor: '#414868' },
     xAxis: { type: 'category', boundaryGap: false, data: labels },
     yAxis: { type: 'value', splitLine: { lineStyle: { color: '#363b52' } } },
-    grid: { left: '3%', right: '8%', bottom: '27%', top: '8%', containLabel: true },
+    grid: { left: '3%', right: '8%', bottom: '18%', top: '15%', containLabel: true },
   };
   const createGradient = (color) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `${color}80` }, { offset: 1, color: `${color}00` }]);
 
@@ -101,7 +104,6 @@ function updateUI(data) {
   charts.suhuChart.setOption({ ...baseChartOption, series: [{ name: 'Suhu', type: 'line', data: suhuData, smooth: true, color: '#f7768e', areaStyle: { color: createGradient('#f7768e') } }] });
   charts.kelembapanChart.setOption({ ...baseChartOption, series: [{ name: 'Kelembapan', type: 'line', data: kelembapanData, smooth: true, color: '#7aa2f7', areaStyle: { color: createGradient('#7aa2f7') } }] });
   
-  // --- PERBAIKAN UTAMA: Kembali menggunakan fungsi update kompas manual ---
   if (lastDataPoint.Arahangin) {
     updateWindIndicator(lastDataPoint.Arahangin);
   }
@@ -112,7 +114,13 @@ function updateUI(data) {
     if (!isNaN(lat) && !isNaN(lon)) {
       const newLatLng = [lat, lon];
       map.setView(newLatLng, 15);
-      marker.setLatLng(newLatLng).bindPopup(`<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`).openPopup();
+
+      // --- Menggunakan Lokasi_Teks dari sessionInfo untuk konten popup ---
+      const markerText = sessionInfo && sessionInfo.Lokasi_Teks 
+        ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`
+        : `<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+
+      marker.setLatLng(newLatLng).bindPopup(markerText).openPopup();
     }
   }
 }
@@ -128,7 +136,6 @@ function updateValue(id, value) {
   }
 }
 
-// --- PERBAIKAN UTAMA: Fungsi ini sekarang kembali digunakan ---
 function updateWindIndicator(directionText) {
   let rotation = 0;
   switch (directionText) {

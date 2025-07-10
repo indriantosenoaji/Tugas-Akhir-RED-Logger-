@@ -56,6 +56,15 @@ body {
   display: grid;
   gap: 1rem;
   grid-template-columns: 1fr; /* Default satu kolom untuk mobile */
+    grid-template-areas:
+    "arah-angin"
+    "map"
+    "iradiasi"
+    "suhu"
+    "kelembapan"
+    "kecepatan-angin"
+    "kecepatan-air"
+    "kedalaman-air";
 }
 
 .card {
@@ -77,9 +86,18 @@ body {
 .latest-value span { transition: color 0.3s ease; }
 .latest-value.updated span { color: var(--accent-green); }
 
+#card-iradiasi { grid-area: iradiasi; }
+#card-suhu { grid-area: suhu; }
+#card-kelembapan { grid-area: kelembapan; }
+#card-arah-angin { grid-area: arah-angin; }
+#card-map { grid-area: map; }
+#card-angin { grid-area: kecepatan-angin; }
+#card-kecepatan-air { grid-area: kecepatan-air; }
+#card-kedalaman-air { grid-area: kedalaman-air; }
+
 /* --- KARTU PETA & ANGIN --- */
 .map-card { padding: 0; min-height: 300px; margin-top: 3rem; }
-#map { height: 100%; width: 100%; filter: grayscale(0.2) brightness(0.9); }
+#map { height: 100%; width: 100%;}
 
 .wind-card { align-items: center; justify-content: center; gap: 1rem; min-height: 250px; }
 .compass {
