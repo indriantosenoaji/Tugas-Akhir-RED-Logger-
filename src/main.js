@@ -37,6 +37,10 @@ function setupSidebarToggle() {
     return;
   }
 
+  if (window.innerWidth > 1024) {
+    appLayout.classList.add("sidebar-collapsed");
+  }
+
   const handleToggle = () => {
     if (window.innerWidth <= 1024) {
       appLayout.classList.toggle("sidebar-open");
@@ -74,7 +78,7 @@ function setupSidebarToggle() {
   window.addEventListener("resize", () => {
     if (window.innerWidth > 1024) {
       appLayout.classList.remove("sidebar-open");
-      appLayout.classList.remove("sidebar-collapsed");
+      // Jangan hapus sidebar-collapsed, biarkan tetap collapsed sebagai default
     } else {
       appLayout.classList.remove("sidebar-collapsed");
     }
@@ -487,7 +491,12 @@ function setupEventListeners() {
     const userName = document.getElementById("userName").value;
     const location = document.getElementById("location").value;
     const riverLength = document.getElementById("riverlength").value;
-    handleControlClick("start_session", { projectName, userName, location, riverLength });
+    handleControlClick("start_session", {
+      projectName,
+      userName,
+      location,
+      riverLength,
+    });
     modal.style.display = "none";
     projectForm.reset();
   });
