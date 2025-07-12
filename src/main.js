@@ -1,10 +1,8 @@
-// --- IMPORTS ---
 import "./style.css";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import * as echarts from "echarts";
 
-// --- KONFIGURASI & VARIABEL GLOBAL ---
 const MASTER_WEB_APP_URL =
   "https://script.google.com/macros/s/AKfycbybL0ewK2EkJrO9_pZv9t_PlxkZ0ZIB0WPwc3xt9t082C80WxRqgsYWRThtLc_vv5w/exec";
 
@@ -13,14 +11,13 @@ let marker;
 const charts = {};
 let windArrow, windDirectionText;
 
-// --- FUNGSI UTAMA ---
 document.addEventListener("DOMContentLoaded", () => {
   initializeMap();
   initializeCharts();
   setupEventListeners();
-  setupNavigation(); // Fungsi baru untuk navigasi
+  setupNavigation();
   setupSidebarToggle();
-  loadHistoryPage(); // Fungsi baru untuk memuat data histori
+  loadHistoryPage();
   fetchAndUpdateDashboard();
   setInterval(fetchAndUpdateDashboard, 1000);
 });
@@ -30,7 +27,6 @@ function setupSidebarToggle() {
   const toggleButton = document.getElementById("sidebarToggle");
   const toggleButtonHistory = document.getElementById("sidebarToggleHistory");
 
-  // Buat overlay untuk mobile
   const overlay = document.createElement("div");
   overlay.className = "sidebar-overlay";
   overlay.addEventListener("click", closeSidebar);
@@ -41,17 +37,13 @@ function setupSidebarToggle() {
     return;
   }
 
-  // Function untuk handle toggle
   const handleToggle = () => {
     if (window.innerWidth <= 1024) {
-      // Mobile/tablet behavior
       appLayout.classList.toggle("sidebar-open");
     } else {
-      // Desktop behavior
       appLayout.classList.toggle("sidebar-collapsed");
     }
 
-    // Beri waktu untuk animasi CSS selesai sebelum resize grafik
     setTimeout(() => {
       Object.values(charts).forEach((chart) => {
         if (chart && chart.resize) {
@@ -61,18 +53,15 @@ function setupSidebarToggle() {
     }, 350);
   };
 
-  // Attach event listener untuk kedua tombol
   toggleButton.addEventListener("click", handleToggle);
   toggleButtonHistory.addEventListener("click", handleToggle);
 
-  // Fungsi untuk menutup sidebar di mobile
   function closeSidebar() {
     if (window.innerWidth <= 1024) {
       appLayout.classList.remove("sidebar-open");
     }
   }
 
-  // Tutup sidebar saat mengklik link navigasi di mobile
   const navLinks = document.querySelectorAll(".nav-link");
   navLinks.forEach((link) => {
     link.addEventListener("click", () => {
@@ -82,7 +71,6 @@ function setupSidebarToggle() {
     });
   });
 
-  // Reset sidebar state saat resize window
   window.addEventListener("resize", () => {
     if (window.innerWidth > 1024) {
       appLayout.classList.remove("sidebar-open");
@@ -91,7 +79,6 @@ function setupSidebarToggle() {
       appLayout.classList.remove("sidebar-collapsed");
     }
 
-    // Resize charts after window resize
     setTimeout(() => {
       Object.values(charts).forEach((chart) => {
         if (chart && chart.resize) {
@@ -102,7 +89,6 @@ function setupSidebarToggle() {
   });
 }
 
-// ...existing code...
 function setupNavigation() {
   const navLinks = document.querySelectorAll(".nav-link");
   const pages = document.querySelectorAll(".page");
@@ -112,14 +98,11 @@ function setupNavigation() {
       e.preventDefault();
       const targetPageId = link.dataset.page;
 
-      // Sembunyikan semua halaman
       pages.forEach((page) => page.classList.add("page-hidden"));
-      // Tampilkan halaman target
       document
         .getElementById(`page-${targetPageId}`)
         .classList.remove("page-hidden");
 
-      // Atur status aktif pada link
       navLinks.forEach((l) => l.classList.remove("active"));
       link.classList.add("active");
     });
@@ -136,7 +119,7 @@ async function loadHistoryPage() {
 
     if (sessions.status === "error") throw new Error(sessions.message);
 
-    sessionListEl.innerHTML = ""; // Bersihkan placeholder
+    sessionListEl.innerHTML = "";
     sessions.forEach((session) => {
       const li = document.createElement("li");
       li.className = "session-list-item";
@@ -150,7 +133,6 @@ async function loadHistoryPage() {
       `;
       li.addEventListener("click", () => {
         loadSessionDetails(session.SesiID, session.NamaProyek);
-        // Highlight item yang aktif
         document
           .querySelectorAll(".session-list-item")
           .forEach((item) => item.classList.remove("active"));
@@ -183,7 +165,6 @@ async function loadSessionDetails(sessionId, projectName) {
       return;
     }
 
-    // Buat tabel untuk menampilkan data
     let tableHTML = `
       <table>
         <thead>
@@ -220,7 +201,6 @@ async function loadSessionDetails(sessionId, projectName) {
   }
 }
 
-// --- INISIALISASI ---
 function initializeMap() {
   windArrow = document.getElementById("windArrow");
   windDirectionText = document.getElementById("windDirectionText");
@@ -255,7 +235,6 @@ function initializeCharts() {
   });
 }
 
-// --- PENGAMBILAN & PEMBARUAN DATA ---
 async function fetchAndUpdateDashboard() {
   try {
     const response = await fetch(
@@ -271,9 +250,6 @@ async function fetchAndUpdateDashboard() {
 }
 
 function updateUI(data) {
-  // ======================================================================
-  // === PERBAIKAN UTAMA: Membaca struktur data baru dari backend ===
-  // ======================================================================
   const { sessionInfo, timeSeriesData } = data;
 
   if (!timeSeriesData || timeSeriesData.length === 0) {
@@ -283,7 +259,6 @@ function updateUI(data) {
 
   const lastDataPoint = timeSeriesData[timeSeriesData.length - 1];
 
-  // Update Nilai Terbaru
   updateValue(
     "iradiasi",
     parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1)
@@ -306,7 +281,6 @@ function updateUI(data) {
     parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1)
   );
 
-  // Ekstrak data untuk grafik
   const labels = timeSeriesData.map((d) =>
     new Date(d.Waktu).toLocaleTimeString("id-ID", {
       hour: "2-digit",
@@ -320,7 +294,6 @@ function updateUI(data) {
   const kecepatanAirData = timeSeriesData.map((d) => d.KecepatanAirms);
   const kedalamanAirData = timeSeriesData.map((d) => d.KedalamanAircm);
 
-  // Update ECharts
   const baseChartOption = {
     tooltip: {
       trigger: "axis",
@@ -426,14 +399,12 @@ function updateUI(data) {
     updateWindIndicator(lastDataPoint.Arahangin);
   }
 
-  // Update Peta
   if (lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
     const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
     if (!isNaN(lat) && !isNaN(lon)) {
       const newLatLng = [lat, lon];
       map.setView(newLatLng, 15);
 
-      // --- Menggunakan Lokasi_Teks dari sessionInfo untuk konten popup ---
       const markerText =
         sessionInfo && sessionInfo.Lokasi_Teks
           ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(
@@ -446,7 +417,6 @@ function updateUI(data) {
   }
 }
 
-// --- FUNGSI HELPER ---
 function updateValue(id, value) {
   const element = document.querySelector(`[data-value-id="${id}"]`);
   if (element && element.innerText !== value) {
@@ -495,7 +465,6 @@ function updateWindIndicator(directionText) {
   }
 }
 
-// --- EVENT LISTENERS & KONTROL SESI (Tidak ada perubahan) ---
 function setupEventListeners() {
   const modal = document.getElementById("projectModal");
   const startButton = document.getElementById("startButton");

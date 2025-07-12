@@ -1,4 +1,3 @@
-/* --- CSS RESET & GLOBAL STYLES --- */
 :root {
   --bg-primary: #1a1b26;
   --bg-secondary: #24283b;
@@ -24,24 +23,22 @@ body {
   color: var(--text-primary);
   line-height: 1.5;
   height: 100vh;
-  overflow: hidden; /* Prevent body scroll on desktop */
+  overflow: hidden;
 }
 
-/* Mobile-first responsive adjustments */
 @media (max-width: 767px) {
   body {
-    overflow: auto; /* Allow scroll on mobile */
+    overflow: auto;
     height: auto;
   }
 }
 
-/* --- LAYOUT UTAMA --- */
 .app-container {
   width: 100%;
-  min-height: 100vh; /* Memastikan mengisi layar tapi bisa lebih panjang */
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 1rem; /* Padding lebih kecil untuk mobile */
+  padding: 1rem;
 }
 
 .app-header {
@@ -58,7 +55,7 @@ body {
 .app-header h1 {
   font-size: 1.5rem;
   font-weight: 600;
-  flex: 1; /* Take remaining space */
+  flex: 1;
   text-align: center;
 }
 .controls {
@@ -67,7 +64,6 @@ body {
   gap: 0.5rem;
 }
 
-/* --- TOMBOL (BUTTONS) --- */
 .btn {
   padding: 0.6rem 1rem;
   border: none;
@@ -101,11 +97,10 @@ body {
   color: #1a1b26;
 }
 
-/* --- DASHBOARD GRID & CARDS --- */
 .dashboard-grid {
   display: grid;
   gap: 0.8rem;
-  grid-template-columns: 1fr; /* Default satu kolom untuk mobile */
+  grid-template-columns: 1fr;
   grid-template-areas:
     "arah-angin"
     "map"
@@ -117,7 +112,7 @@ body {
     "kedalaman-air";
   flex: 1;
   overflow: hidden;
-  max-height: calc(100vh - 140px); /* Adjust based on header height */
+  max-height: calc(100vh - 140px);
 }
 
 .card {
@@ -130,7 +125,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: 0; /* Allow flexible sizing */
+  min-height: 0;
 }
 
 .card-header {
@@ -194,7 +189,6 @@ body {
   grid-area: kedalaman-air;
 }
 
-/* --- KARTU PETA & ANGIN --- */
 .map-card {
   padding: 0;
   min-height: 200px;
@@ -230,7 +224,7 @@ body {
   border-right: 4px solid transparent;
   border-bottom: 48px solid var(--accent-red);
   position: absolute;
-  top: 2px;
+  top: 14px;
   transform-origin: bottom center;
   transition: transform 0.5s ease-in-out;
   -webkit-border-radius: 10px;
@@ -238,6 +232,10 @@ body {
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
   border-radius: 10px;
+  -webkit-transition: transform 0.5s ease-in-out;
+  -moz-transition: transform 0.5s ease-in-out;
+  -ms-transition: transform 0.5s ease-in-out;
+  -o-transition: transform 0.5s ease-in-out;
 }
 .direction {
   position: absolute;
@@ -262,7 +260,6 @@ body {
   font-weight: 600;
 }
 
-/* --- KARTU GRAFIK --- */
 .chart-container {
   width: 100%;
   flex: 1;
@@ -270,7 +267,6 @@ body {
   max-height: 180px;
 }
 
-/* --- MODAL FORM --- */
 .modal {
   display: none;
   position: fixed;
@@ -333,21 +329,17 @@ body {
 
 .app-layout {
   display: grid;
-  grid-template-columns: 240px 1fr; /* Sidebar 240px, konten sisanya */
+  grid-template-columns: 240px 1fr;
   height: 100vh;
   transition: grid-template-columns 0.3s ease-in-out;
 }
 
 @media (max-width: 1023px) {
   .app-layout {
-    grid-template-columns: 1fr; /* Hanya satu kolom untuk konten utama di mobile/tablet */
+    grid-template-columns: 1fr;
     height: auto;
     min-height: 100vh;
   }
-}
-
-.app-layout.sidebar-collapsed {
-  grid-template-columns: 0 1fr; /* Sidebar disembunyikan */
 }
 
 .sidebar {
@@ -358,8 +350,8 @@ body {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  overflow: hidden; /* Penting untuk transisi yang mulus */
-  white-space: nowrap; /* Mencegah teks turun baris saat transisi */
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .sidebar-header h2 {
@@ -399,7 +391,7 @@ body {
 }
 
 .main-content {
-  overflow-y: hidden; /* Remove scroll */
+  overflow-y: hidden;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -432,7 +424,6 @@ body {
   display: none;
 }
 
-/* Tombol Hamburger */
 .sidebar-toggle {
   background: none;
   border: none;
@@ -440,7 +431,7 @@ body {
   cursor: pointer;
   padding: 0.5rem;
   margin-right: 0.5rem;
-  display: block; /* Tampilkan di semua ukuran layar */
+  display: block;
   border-radius: 6px;
   transition: all 0.2s ease;
 }
@@ -453,17 +444,11 @@ body {
   height: 24px;
 }
 
-/* --- DASHBOARD GRID & CARDS (Tidak ada perubahan signifikan) --- */
-/* ... (Semua CSS untuk .dashboard-grid dan .card tetap sama) ... */
-
-/* ====================================================================== */
-/* === STYLE BARU: Halaman Histori === */
-/* ====================================================================== */
 .history-layout {
   display: grid;
   grid-template-columns: 350px 1fr;
   gap: 1.5rem;
-  height: calc(100vh - 120px); /* Sesuaikan tinggi */
+  height: calc(100vh - 120px);
 }
 .session-list-container {
   overflow-y: auto;
@@ -514,27 +499,26 @@ body {
   color: var(--text-secondary);
 }
 
-/* --- RESPONSIVE DESIGN: Mobile-First --- */
 @media (max-width: 767px) {
   .app-header {
-    flex-direction: row; /* Keep row direction, not column */
+    flex-direction: row;
     align-items: center;
     gap: 0.8rem;
     margin-bottom: 0.8rem;
     padding: 0.5rem;
   }
-  
+
   .app-header h1 {
     font-size: 1.3rem;
     text-align: center;
   }
-  
+
   .controls {
     justify-content: center;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  
+
   .btn {
     padding: 0.6rem 1rem;
     font-size: 0.9rem;
@@ -543,17 +527,17 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  
+
   .btn .icon {
     width: 16px;
     height: 16px;
   }
-  
+
   .btn span {
     font-size: 0.85rem;
-    display: inline; /* Make sure text is visible */
+    display: inline;
   }
-  
+
   .dashboard-grid {
     gap: 0.8rem;
     grid-template-columns: 1fr;
@@ -566,140 +550,136 @@ body {
       "kecepatan-angin"
       "kecepatan-air"
       "kedalaman-air";
-    max-height: none; /* Remove height restriction on mobile */
+    max-height: none;
     overflow: visible;
-    flex: none; /* Don't use flex-grow */
-    height: auto; /* Auto height for mobile */
+    flex: none;
+    height: auto;
   }
-  
+
   .card {
     padding: 0.8rem;
     min-height: 180px;
   }
-  
+
   .card-header h3 {
     font-size: 1rem;
   }
-  
+
   .card-header .icon {
     width: 16px;
     height: 16px;
   }
-  
+
   .latest-value {
     font-size: 1.2rem;
   }
-  
+
   .chart-container {
     min-height: 140px;
     height: 140px;
   }
-  
-  /* Map card adjustments for mobile */
+
   .map-card {
     min-height: 250px;
     margin-top: 0;
     padding: 0;
   }
-  
+
   #map {
     height: 100%;
     width: 100%;
     min-height: 250px;
     border-radius: 16px;
   }
-  
-  /* Wind card adjustments for mobile */
+
   .wind-card {
     min-height: 180px;
     gap: 0.8rem;
   }
-  
+
   .compass {
     width: 90px;
     height: 90px;
   }
-  
+
   .compass-arrow {
     border-bottom: 40px solid var(--accent-red);
+    top: 2px;
   }
-  
+
   .wind-text {
     font-size: 1.1rem;
   }
-  
-  /* History page mobile adjustments */
+
   .history-layout {
     grid-template-columns: 1fr;
     gap: 1rem;
     height: auto;
   }
-  
+
   .session-list-container {
     max-height: 300px;
     overflow-y: auto;
   }
-  
+
   .session-detail-container {
     height: auto;
   }
-  
+
   .session-detail-content table {
     font-size: 0.8rem;
     overflow-x: auto;
     display: block;
     white-space: nowrap;
   }
-  
+
   .session-detail-content th,
   .session-detail-content td {
     padding: 0.4rem 0.3rem;
   }
 }
 
-/* --- RESPONSIVE DESIGN (Diperbarui) --- */
 @media (max-width: 1024px) {
-  /* Reset body overflow untuk mobile */
   body {
     overflow: auto;
   }
 
   .app-layout {
-    grid-template-columns: 1fr; /* Hanya satu kolom untuk konten utama */
-    height: auto; /* Biarkan tinggi otomatis di mobile */
+    grid-template-columns: 1fr;
+    height: auto;
     min-height: 100vh;
   }
 
   .sidebar {
-    position: fixed; /* Posisi fixed untuk overlay di mobile */
+    position: fixed;
     top: 0;
-    left: -240px; /* Sembunyikan di sebelah kiri */
+    left: -240px;
     height: 100vh;
     z-index: 999;
     transition: left 0.3s ease-in-out;
-    width: 240px; /* Pastikan width tetap konsisten */
+    width: 240px;
   }
 
   .app-layout.sidebar-open .sidebar {
-    left: 0; /* Tampilkan sidebar */
+    left: 0;
   }
 
   .main-content {
-    height: auto; /* Allow auto height on mobile */
-    overflow-y: visible; /* Remove overflow restriction */
+    height: auto;
+    overflow-y: visible;
     min-height: 100vh;
   }
 
   .page {
-    height: auto; /* Remove height constraints */
+    height: auto;
     min-height: 100vh;
   }
 
   .dashboard-grid {
-    max-height: none; /* Remove height restriction */
-    overflow: visible; /* Allow content to flow naturally */
-    flex: none; /* Remove flex constraint */
-    display: grid; /* Keep grid but allow natural flow */
+    max-height: none;
+    overflow: visible;
+    flex: none;
+    display: grid;
     grid-template-columns: 1fr;
     grid-template-areas:
       "arah-angin"
@@ -711,19 +691,18 @@ body {
       "kecepatan-air"
       "kedalaman-air";
     gap: 1rem;
-    padding-bottom: 2rem; /* Add bottom padding for better scroll experience */
+    padding-bottom: 2rem;
   }
 
   .page {
-    padding: 1rem; /* Kurangi padding di mobile */
-    height: auto; /* Auto height di mobile */
+    padding: 1rem;
+    height: auto;
   }
 
-  /* Dashboard grid untuk mobile */
   .dashboard-grid {
     display: grid;
     gap: 0.8rem;
-    grid-template-columns: 1fr; /* Satu kolom di mobile */
+    grid-template-columns: 1fr;
     grid-template-areas:
       "arah-angin"
       "map"
@@ -733,26 +712,24 @@ body {
       "kecepatan-angin"
       "kecepatan-air"
       "kedalaman-air";
-    max-height: none; /* Remove height restriction on mobile */
+    max-height: none;
   }
-  
-  /* Compact chart containers for mobile */
+
   .chart-container {
     min-height: 100px;
     max-height: 140px;
   }
-  
+
   .map-card {
     min-height: 200px;
     max-height: 250px;
   }
-  
+
   .wind-card {
     min-height: 150px;
     max-height: 180px;
   }
 
-  /* History layout untuk mobile */
   .history-layout {
     display: flex;
     flex-direction: column;
@@ -773,7 +750,6 @@ body {
     max-height: 50vh;
   }
 
-  /* Overlay untuk mobile */
   .sidebar-overlay {
     display: none;
     position: fixed;
@@ -789,7 +765,6 @@ body {
     display: block;
   }
 
-  /* Pastikan header responsive */
   .app-header {
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -809,7 +784,6 @@ body {
     font-size: 0.8rem;
   }
 
-  /* Kartu yang lebih compact di mobile */
   .card {
     padding: 0.75rem;
   }
@@ -822,7 +796,6 @@ body {
     font-size: 1.1rem;
   }
 
-  /* Kompas yang lebih kecil di mobile */
   .compass {
     width: 80px;
     height: 80px;
@@ -832,27 +805,25 @@ body {
     border-bottom: 38px solid var(--accent-red);
   }
 
-  /* Map card di mobile */
   .map-card {
     min-height: 250px;
     margin-top: 1rem;
   }
 }
 
-/* --- Media Query untuk Tablet (768px ke atas) --- */
 @media (min-width: 768px) and (max-width: 1199px) {
   body {
     overflow: hidden;
   }
-  
+
   .app-container {
     padding: 1.2rem;
   }
-  
+
   .app-header h1 {
     font-size: 1.4rem;
   }
-  
+
   .dashboard-grid {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
@@ -865,33 +836,33 @@ body {
     gap: 1rem;
     overflow: hidden;
   }
-  
+
   .chart-container {
     min-height: 140px;
     height: 140px;
   }
-  
+
   .map-card {
     min-height: 220px;
   }
-  
+
   .wind-card {
     min-height: 180px;
   }
-  
+
   .latest-value {
     font-size: 1.3rem;
   }
-  
+
   .compass {
     width: 90px;
     height: 90px;
   }
-  
+
   .compass-arrow {
     border-bottom: 42px solid var(--accent-red);
   }
-  
+
   .history-layout {
     grid-template-columns: 300px 1fr;
     gap: 1.2rem;
@@ -899,55 +870,62 @@ body {
   }
 }
 
-/* ====================================================================== */
-/* === PERBAIKAN UTAMA: Layout Desktop yang Lebih Eksplisit === */
-/* ====================================================================== */
 @media (min-width: 1200px) {
   body {
-    overflow: hidden; /* Kembalikan overflow hidden untuk desktop */
+    overflow: hidden;
   }
 
   .app-layout {
     height: 100vh;
-    grid-template-columns: 240px 1fr; /* Reset ke layout sidebar normal */
+    grid-template-columns: 240px 1fr;
+    transition: grid-template-columns 0.3s ease-in-out;
   }
 
   .app-container {
     height: 100vh;
   }
 
-  /* Desktop sidebar behavior */
   .app-layout.sidebar-collapsed {
-    grid-template-columns: 0 1fr; /* Sidebar tersembunyi */
+    grid-template-columns: 0 1fr;
   }
 
   .sidebar {
-    position: static !important; /* Reset position untuk desktop */
-    left: auto !important; /* Reset left untuk desktop */
-    width: 240px; /* Kembalikan width normal */
+    position: static !important;
+    left: auto !important;
+    width: 240px;
     transform: none !important;
+    transition: width 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    overflow: hidden;
   }
 
   .app-layout.sidebar-collapsed .sidebar {
-    width: 0; /* Sembunyikan dengan width 0 */
-    overflow: hidden;
+    width: 0;
+    opacity: 0;
+    margin: 0;
+    padding: 0;
+    border-right: none;
+    min-width: 0;
   }
 
   .main-content {
     height: 100vh;
-    overflow-y: hidden; /* Remove scroll for perfect fit */
+    overflow-y: hidden;
+    transition: margin-left 0.3s ease-in-out;
   }
 
-  /* Sembunyikan overlay di desktop */
   .sidebar-overlay {
     display: none !important;
+  }
+
+  .app-layout.sidebar-collapsed .sidebar * {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .dashboard-grid {
     flex: 1;
     grid-template-columns: 1fr 1.5fr 1fr;
     grid-template-rows: repeat(3, minmax(0, 1fr));
-    /* Mendefinisikan area untuk setiap kartu secara spesifik */
     grid-template-areas:
       "iradiasi      arah-angin  suhu"
       "kecepatan-angin  map         kelembapan"
@@ -956,30 +934,28 @@ body {
     max-height: calc(100vh - 140px);
     gap: 0.8rem;
   }
-  
-  /* Chart containers for desktop - more compact */
+
   .chart-container {
     min-height: 100px;
     max-height: 150px;
   }
-  
+
   .map-card {
     min-height: 250px;
     max-height: 350px;
   }
-  
+
   .wind-card {
     min-height: 180px;
     max-height: 220px;
   }
 
-  /* Menempatkan setiap kartu ke area gridnya masing-masing */
   #card-iradiasi {
     grid-area: iradiasi;
   }
   #card-angin {
     grid-area: kecepatan-angin;
-  } /* Nama grid area harus unik */
+  }
   #card-kecepatan-air {
     grid-area: kecepatan-air;
   }
@@ -1000,49 +976,48 @@ body {
   }
 }
 
-/* --- ADDITIONAL MOBILE FIXES --- */
 @media (max-width: 480px) {
   body {
-    overflow: auto; /* Allow scroll on mobile */
+    overflow: auto;
   }
-  
+
   .main-content {
-    overflow-y: auto; /* Allow scroll on main content */
-    height: auto; /* Remove fixed height constraint */
+    overflow-y: auto;
+    height: auto;
   }
-  
+
   .page {
     padding: 0.5rem;
-    height: auto; /* Remove height constraints */
+    height: auto;
   }
-  
+
   .dashboard-grid {
-    max-height: none; /* Remove height constraints */
-    overflow: visible; /* Allow content to flow */
-    display: grid; /* Keep grid but allow natural flow */
+    max-height: none;
+    overflow: visible;
+    display: grid;
     grid-template-columns: 1fr;
     gap: 0.8rem;
   }
-  
+
   .app-header {
     padding: 0.4rem 0.5rem;
     flex-direction: row;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
-    position: sticky; /* Keep header visible */
+    position: sticky;
     top: 0;
     background-color: var(--bg-primary);
     z-index: 100;
   }
-  
+
   .app-header h1 {
     font-size: 1rem;
     flex: 1;
     text-align: center;
     margin: 0;
   }
-  
+
   .controls {
     display: flex;
     justify-content: center;
@@ -1051,7 +1026,7 @@ body {
     width: 100%;
     margin-top: 0.5rem;
   }
-  
+
   .btn {
     padding: 0.4rem 0.6rem;
     font-size: 0.7rem;
@@ -1059,134 +1034,130 @@ body {
     flex: 1;
     max-width: 100px;
   }
-  
+
   .btn .icon {
     width: 12px;
     height: 12px;
   }
-  
+
   .btn span {
     font-size: 0.65rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  
+
   .sidebar-toggle {
     padding: 0.3rem;
     margin-right: 0.3rem;
   }
-  
+
   .sidebar-toggle .icon {
     width: 20px;
     height: 20px;
   }
-  
+
   .card {
     padding: 0.5rem;
     min-height: 120px;
     margin-bottom: 0.5rem;
   }
-  
+
   .card-header {
     margin-bottom: 0.3rem;
     gap: 0.3rem;
   }
-  
+
   .card-header h3 {
     font-size: 0.8rem;
     gap: 0.3rem;
   }
-  
+
   .card-header .icon {
     width: 12px;
     height: 12px;
   }
-  
+
   .latest-value {
     font-size: 0.9rem;
   }
-  
+
   .chart-container {
     min-height: 100px;
     height: 100px;
   }
-  
+
   .card {
     padding: 0.5rem;
     min-height: 130px;
     margin-bottom: 0.5rem;
   }
-  
-  /* Map card untuk mobile kecil */
+
   .map-card {
     min-height: 150px;
     padding: 0.3rem;
   }
-  
+
   #map {
     min-height: 140px;
     border-radius: 12px;
   }
-  
-  /* Wind card untuk mobile kecil */
+
   .wind-card {
     min-height: 120px;
     gap: 0.4rem;
     padding: 0.5rem;
   }
-  
+
   .compass {
     width: 60px;
     height: 60px;
   }
-  }
-  
-  .compass-arrow {
-    border-bottom: 30px solid var(--accent-red);
-  }
-  
-  .wind-text {
-    font-size: 0.9rem;
-  }
-  
-  .map-card {
-    min-height: 180px;
-  }
-  
-  .session-list-container {
-    max-height: 200px;
-  }
-  
-  .session-detail-content table {
-    font-size: 0.7rem;
-  }
-  
-  .session-detail-content th,
-  .session-detail-content td {
-    padding: 0.3rem 0.2rem;
-  }
+}
 
+.compass-arrow {
+  border-bottom: 30px solid var(--accent-red);
+}
 
-/* --- RESPONSIVE DESIGN: Specific for mobile 414x896px --- */
+.wind-text {
+  font-size: 0.9rem;
+}
+
+.map-card {
+  min-height: 180px;
+}
+
+.session-list-container {
+  max-height: 200px;
+}
+
+.session-detail-content table {
+  font-size: 0.7rem;
+}
+
+.session-detail-content th,
+.session-detail-content td {
+  padding: 0.3rem 0.2rem;
+}
+
 @media (max-width: 414px) {
   .app-header {
     flex-direction: column;
     gap: 0.6rem;
     padding: 0.4rem;
   }
-  
+
   .app-header h1 {
     font-size: 1.2rem;
     margin: 0;
   }
-  
+
   .controls {
     width: 100%;
     justify-content: space-between;
     gap: 0.3rem;
   }
-  
+
   .btn {
     flex: 1;
     padding: 0.7rem 0.5rem;
@@ -1194,77 +1165,76 @@ body {
     min-width: auto;
     max-width: 110px;
   }
-  
+
   .btn span {
     font-size: 0.7rem;
-    display: block; /* Ensure text is visible */
+    display: block;
     line-height: 1.2;
   }
-  
+
   .btn .icon {
     width: 14px;
     height: 14px;
     margin-bottom: 2px;
   }
-  
+
   .sidebar-toggle {
     padding: 0.4rem;
   }
-  
+
   .page {
     padding: 0.5rem;
   }
-  
+
   .dashboard-grid {
     gap: 0.6rem;
   }
-  
+
   .card {
     padding: 0.6rem;
     min-height: 160px;
   }
-  
+
   .card-header h3 {
     font-size: 0.9rem;
   }
-  
+
   .latest-value {
     font-size: 1.1rem;
   }
-  
+
   .chart-container {
     min-height: 120px;
     height: 120px;
   }
-  
+
   .map-card {
     min-height: 220px;
   }
-  
+
   #map {
     min-height: 220px;
   }
-  
+
   .wind-card {
     min-height: 160px;
     gap: 0.6rem;
   }
-  
+
   .compass {
     width: 80px;
     height: 80px;
   }
-  
+
   .compass-arrow {
     border-bottom: 35px solid var(--accent-red);
   }
-  
+
   .wind-text {
     font-size: 1rem;
   }
 }
 
-/* --- Ukuran layar sangat kecil (368x850px) --- */
 @media (max-width: 380px) {
   .app-header {
     flex-direction: column;
@@ -1276,32 +1246,32 @@ body {
     background-color: var(--bg-primary);
     z-index: 100;
   }
-  
+
   .app-header h1 {
     font-size: 0.9rem;
     text-align: center;
     order: 2;
     margin: 0;
   }
-  
+
   .sidebar-toggle {
     align-self: flex-start;
     order: 1;
     padding: 0.2rem;
   }
-  
+
   .sidebar-toggle .icon {
     width: 18px;
     height: 18px;
   }
-  
+
   .controls {
     order: 3;
     gap: 0.2rem;
     width: 100%;
     justify-content: space-between;
   }
-  
+
   .btn {
     font-size: 0.6rem;
     padding: 0.3rem 0.2rem;
@@ -1309,131 +1279,138 @@ body {
     flex: 1;
     max-width: 90px;
   }
-  
+
   .btn .icon {
     width: 10px;
     height: 10px;
   }
-  
+
   .btn span {
     font-size: 0.55rem;
     line-height: 1.1;
     display: block;
   }
-  
+
   .page {
     padding: 0.3rem;
   }
-  
+
   .dashboard-grid {
     gap: 0.4rem;
     margin-top: 0.3rem;
   }
-  
+
   .card {
     padding: 0.4rem;
     min-height: 100px;
     margin-bottom: 0.2rem;
   }
-  
+
   .card-header {
     margin-bottom: 0.2rem;
     gap: 0.2rem;
   }
-  
+
   .card-header h3 {
     font-size: 0.7rem;
     gap: 0.2rem;
   }
-  
+
   .card-header .icon {
     width: 10px;
     height: 10px;
   }
-  
+
   .latest-value {
     font-size: 0.8rem;
   }
-  
+
   .chart-container {
     min-height: 120px;
     height: 120px;
   }
-  
+
   .card {
     padding: 0.4rem;
     min-height: 140px;
     margin-bottom: 0.2rem;
   }
-  
+
   .map-card {
     min-height: 150px;
     padding: 0.2rem;
   }
-  
+
   #map {
     min-height: 140px;
     border-radius: 8px;
   }
-  
+
   .wind-card {
     min-height: 130px;
     gap: 0.3rem;
     padding: 0.3rem;
   }
-  
+
   .compass {
     width: 50px;
     height: 50px;
   }
-  
+
   .compass-arrow {
     border-bottom: 20px solid var(--accent-red);
   }
-  
+
   .direction {
     font-size: 8px;
   }
-  
-  .north { top: 3px; }
-  .south { bottom: 3px; }
-  .east { right: 6px; }
-  .west { left: 6px; }
-  
+
+  .north {
+    top: 3px;
+  }
+  .south {
+    bottom: 3px;
+  }
+  .east {
+    right: 6px;
+  }
+  .west {
+    left: 6px;
+  }
+
   .wind-text {
     font-size: 0.7rem;
   }
-  
-  /* History page untuk layar sangat kecil */
+
   .history-layout {
     gap: 0.3rem;
   }
-  
+
   .session-list-container {
     max-height: 150px;
   }
-  
+
   .session-list-item {
     padding: 0.3rem;
   }
-  
+
   .session-list-item h4 {
     font-size: 0.7rem;
   }
-  
+
   .session-list-item p {
     font-size: 0.6rem;
   }
-  
+
   .session-detail-container {
     max-height: 200px;
   }
-  
+
   .session-detail-content table {
     font-size: 0.5rem;
     overflow-x: auto;
   }
-  
+
   .session-detail-content th,
   .session-detail-content td {
     padding: 0.1rem 0.05rem;
