@@ -486,7 +486,8 @@ function setupEventListeners() {
     const projectName = document.getElementById("projectName").value;
     const userName = document.getElementById("userName").value;
     const location = document.getElementById("location").value;
-    handleControlClick("start_session", { projectName, userName, location });
+    const riverLength = document.getElementById("riverlength").value;
+    handleControlClick("start_session", { projectName, userName, location, riverLength });
     modal.style.display = "none";
     projectForm.reset();
   });

@@ -26,13 +26,15 @@
           <label for="location">Lokasi (Teks):</label>
           <input type="text" id="location" name="location" required />
 
+          <label for="riverlength">Panjang Sungai (m):</label>
+          <input type="text" id="riverlength" name="riverlength" />
+
           <button type="submit" class="btn-start">Mulai & Simpan Sesi</button>
         </form>
       </div>
     </div>
 
     <div class="app-layout" id="appLayout">
-      <!-- Sidebar Navigasi -->
       <nav class="sidebar">
         <div class="sidebar-header">
           <h2>REDLogger</h2>
@@ -378,7 +380,6 @@
             <div class="session-list-container card">
               <h3>Daftar Sesi</h3>
               <ul id="sessionList" class="session-list">
-                <!-- Daftar sesi akan diisi oleh JavaScript -->
                 <li class="loading-placeholder">Memuat sesi...</li>
               </ul>
             </div>

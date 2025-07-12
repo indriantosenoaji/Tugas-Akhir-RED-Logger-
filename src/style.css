@@ -87,6 +87,7 @@ body {
 .btn-start {
   background-color: var(--accent-green);
   color: #1a1b26;
+  cursor: pointer;
 }
 .btn-finish {
   background-color: var(--accent-red);
@@ -281,7 +282,7 @@ body {
 }
 .modal-content {
   background-color: var(--bg-secondary);
-  margin: 15% auto;
+  margin: 8% auto;
   padding: 2rem;
   border: 1px solid var(--border-color);
   width: 90%;
