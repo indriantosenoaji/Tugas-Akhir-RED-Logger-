@@ -1418,3 +1418,37 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Custom Styling untuk Dropdown */
+#projectForm select {
+  width: 100%;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1rem;
+  -webkit-appearance: none; /* Menghilangkan tampilan default di Chrome/Safari */
+  -moz-appearance: none; /* Menghilangkan tampilan default di Firefox */
+  appearance: none; /* Menghilangkan tampilan default */
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b1d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.2em;
+  cursor: pointer;
+}
+
+#projectForm select:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(122, 162, 247, 0.2);
+}
+
+#projectForm select option {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+

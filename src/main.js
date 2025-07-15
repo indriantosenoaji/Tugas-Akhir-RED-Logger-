@@ -10,6 +10,7 @@ let map;
 let marker;
 const charts = {};
 let windArrow, windDirectionText;
+let currentProjectType = 'semua'; // Default ke semua
 
 document.addEventListener("DOMContentLoaded", () => {
   initializeMap();
@@ -78,7 +79,6 @@ function setupSidebarToggle() {
   window.addEventListener("resize", () => {
     if (window.innerWidth > 1024) {
       appLayout.classList.remove("sidebar-open");
-      // Jangan hapus sidebar-collapsed, biarkan tetap collapsed sebagai default
     } else {
       appLayout.classList.remove("sidebar-collapsed");
     }
@@ -247,6 +247,7 @@ async function fetchAndUpdateDashboard() {
     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
     const data = await response.json();
     if (data.status === "error") throw new Error(data.message);
+    currentProjectType = data.sessionInfo.ProjectType || 'semua';
     updateUI(data);
   } catch (error) {
     console.error("Gagal mengambil data sesi terakhir:", error);
@@ -256,34 +257,55 @@ async function fetchAndUpdateDashboard() {
 function updateUI(data) {
   const { sessionInfo, timeSeriesData } = data;
 
+  const isActive = (type) => {
+    if (currentProjectType === 'semua') return true;
+    const types = currentProjectType.split('-');
+    return types.includes(type);
+  };
+  
   if (!timeSeriesData || timeSeriesData.length === 0) {
-    console.log("Tidak ada data pengukuran untuk ditampilkan.");
+    // Tetap update nilai jadi 0 jika tidak ada data
+    updateValue("iradiasi", "0.0");
+    updateValue("suhu", "0.0");
+    updateValue("kelembapan", "0.0");
+    updateValue("angin", "0.0");
+    updateValue("kecepatanAir", "0.00");
+    updateValue("kedalamanAir", "0.0");
     return;
   }
-
+  
   const lastDataPoint = timeSeriesData[timeSeriesData.length - 1];
 
-  updateValue(
-    "iradiasi",
-    parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1)
-  );
-  updateValue("suhu", parseFloat(lastDataPoint.SuhuC || 0).toFixed(1));
-  updateValue(
-    "kelembapan",
-    parseFloat(lastDataPoint.Kelembapan || 0).toFixed(1)
-  );
-  updateValue(
-    "angin",
-    parseFloat(lastDataPoint.Kecepatananginms || 0).toFixed(1)
-  );
-  updateValue(
-    "kecepatanAir",
-    parseFloat(lastDataPoint.KecepatanAirms || 0).toFixed(2)
-  );
-  updateValue(
-    "kedalamanAir",
-    parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1)
-  );
+  // Surya
+  if (isActive('surya')) {
+    updateValue("iradiasi", parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1));
+    updateValue("suhu", parseFloat(lastDataPoint.SuhuC || 0).toFixed(1));
+    updateValue("kelembapan", parseFloat(lastDataPoint.Kelembapan || 0).toFixed(1));
+  } else {
+    updateValue("iradiasi", "0.0");
+    updateValue("suhu", "0.0");
+    updateValue("kelembapan", "0.0");
+  }
+  
+  // Angin
+  if (isActive('angin')) {
+    updateValue("angin", parseFloat(lastDataPoint.Kecepatananginms || 0).toFixed(1));
+    if (lastDataPoint.Arahangin) {
+      updateWindIndicator(lastDataPoint.Arahangin);
+    }
+  } else {
+    updateValue("angin", "0.0");
+    updateWindIndicator(""); // Kosongkan indikator angin
+  }
+
+  // Air
+  if (isActive('air')) {
+    updateValue("kecepatanAir", parseFloat(lastDataPoint.KecepatanAirms || 0).toFixed(2));
+    updateValue("kedalamanAir", parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1));
+  } else {
+    updateValue("kecepatanAir", "0.00");
+    updateValue("kedalamanAir", "0.0");
+  }
 
   const labels = timeSeriesData.map((d) =>
     new Date(d.Waktu).toLocaleTimeString("id-ID", {
@@ -291,135 +313,44 @@ function updateUI(data) {
       minute: "2-digit",
     })
   );
-  const iradiasiData = timeSeriesData.map((d) => d.IradiasiWm2);
-  const suhuData = timeSeriesData.map((d) => d.SuhuC);
-  const kelembapanData = timeSeriesData.map((d) => d.Kelembapan);
-  const anginData = timeSeriesData.map((d) => d.Kecepatananginms);
-  const kecepatanAirData = timeSeriesData.map((d) => d.KecepatanAirms);
-  const kedalamanAirData = timeSeriesData.map((d) => d.KedalamanAircm);
+
+  const iradiasiData = isActive('surya') ? timeSeriesData.map((d) => d.IradiasiWm2) : labels.map(() => 0);
+  const suhuData = isActive('surya') ? timeSeriesData.map((d) => d.SuhuC) : labels.map(() => 0);
+  const kelembapanData = isActive('surya') ? timeSeriesData.map((d) => d.Kelembapan) : labels.map(() => 0);
+  const anginData = isActive('angin') ? timeSeriesData.map((d) => d.Kecepatananginms) : labels.map(() => 0);
+  const kecepatanAirData = isActive('air') ? timeSeriesData.map((d) => d.KecepatanAirms) : labels.map(() => 0);
+  const kedalamanAirData = isActive('air') ? timeSeriesData.map((d) => d.KedalamanAircm) : labels.map(() => 0);
 
   const baseChartOption = {
-    tooltip: {
-      trigger: "axis",
-      backgroundColor: "rgba(36, 40, 59, 0.9)",
-      borderColor: "#414868",
-    },
+    tooltip: { trigger: "axis", backgroundColor: "rgba(36, 40, 59, 0.9)", borderColor: "#414868" },
     xAxis: { type: "category", boundaryGap: false, data: labels },
     yAxis: { type: "value", splitLine: { lineStyle: { color: "#363b52" } } },
-    grid: {
-      left: "3%",
-      right: "8%",
-      bottom: "18%",
-      top: "15%",
-      containLabel: true,
-    },
+    grid: { left: "3%", right: "8%", bottom: "18%", top: "15%", containLabel: true },
   };
-  const createGradient = (color) =>
-    new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-      { offset: 0, color: `${color}80` },
-      { offset: 1, color: `${color}00` },
-    ]);
+  const createGradient = (color) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `${color}80` }, { offset: 1, color: `${color}00` }]);
+  
+  charts.iradiasiChart.setOption({ ...baseChartOption, series: [{ name: "Iradiasi", type: "line", data: iradiasiData, smooth: true, color: "#e0af68", areaStyle: { color: createGradient("#e0af68") } }] });
+  charts.anginChart.setOption({ ...baseChartOption, series: [{ name: "Angin", type: "line", data: anginData, smooth: true, color: "#bb9af7", areaStyle: { color: createGradient("#bb9af7") } }] });
+  charts.kecepatanAirChart.setOption({ ...baseChartOption, series: [{ name: "Kecepatan Air", type: "line", data: kecepatanAirData, smooth: true, color: "#7dcfff", areaStyle: { color: createGradient("#7dcfff") } }] });
+  charts.kedalamanAirChart.setOption({ ...baseChartOption, series: [{ name: "Kedalaman Air", type: "line", data: kedalamanAirData, smooth: true, color: "#9ece6a", areaStyle: { color: createGradient("#9ece6a") } }] });
+  charts.suhuChart.setOption({ ...baseChartOption, series: [{ name: "Suhu", type: "line", data: suhuData, smooth: true, color: "#f7768e", areaStyle: { color: createGradient("#f7768e") } }] });
+  charts.kelembapanChart.setOption({ ...baseChartOption, series: [{ name: "Kelembapan", type: "line", data: kelembapanData, smooth: true, color: "#7aa2f7", areaStyle: { color: createGradient("#7aa2f7") } }] });
 
-  charts.iradiasiChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Iradiasi",
-        type: "line",
-        data: iradiasiData,
-        smooth: true,
-        color: "#e0af68",
-        areaStyle: { color: createGradient("#e0af68") },
-      },
-    ],
-  });
-  charts.anginChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Angin",
-        type: "line",
-        data: anginData,
-        smooth: true,
-        color: "#bb9af7",
-        areaStyle: { color: createGradient("#bb9af7") },
-      },
-    ],
-  });
-  charts.kecepatanAirChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Kecepatan Air",
-        type: "line",
-        data: kecepatanAirData,
-        smooth: true,
-        color: "#7dcfff",
-        areaStyle: { color: createGradient("#7dcfff") },
-      },
-    ],
-  });
-  charts.kedalamanAirChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Kedalaman Air",
-        type: "line",
-        data: kedalamanAirData,
-        smooth: true,
-        color: "#9ece6a",
-        areaStyle: { color: createGradient("#9ece6a") },
-      },
-    ],
-  });
-  charts.suhuChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Suhu",
-        type: "line",
-        data: suhuData,
-        smooth: true,
-        color: "#f7768e",
-        areaStyle: { color: createGradient("#f7768e") },
-      },
-    ],
-  });
-  charts.kelembapanChart.setOption({
-    ...baseChartOption,
-    series: [
-      {
-        name: "Kelembapan",
-        type: "line",
-        data: kelembapanData,
-        smooth: true,
-        color: "#7aa2f7",
-        areaStyle: { color: createGradient("#7aa2f7") },
-      },
-    ],
-  });
-
-  if (lastDataPoint.Arahangin) {
-    updateWindIndicator(lastDataPoint.Arahangin);
-  }
-
-  if (lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
-    const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
-    if (!isNaN(lat) && !isNaN(lon)) {
-      const newLatLng = [lat, lon];
-      map.setView(newLatLng, 15);
-
-      const markerText =
-        sessionInfo && sessionInfo.Lokasi_Teks
-          ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(
-              4
-            )}, ${lon.toFixed(4)}`
-          : `<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-
-      marker.setLatLng(newLatLng).bindPopup(markerText).openPopup();
+  // Update map berdasarkan jenis project
+  if (isActive('air') || isActive('surya') || isActive('angin')) {
+    if (lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
+      const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
+      if (!isNaN(lat) && !isNaN(lon)) {
+        const newLatLng = [lat, lon];
+        // Asumsi map yang sama untuk semua jenis, jika berbeda, tambahkan logika di sini
+        map.setView(newLatLng, 15);
+        const markerText = sessionInfo && sessionInfo.Lokasi_Teks ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}` : `<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+        marker.setLatLng(newLatLng).bindPopup(markerText).openPopup();
+      }
     }
   }
 }
+
 
 function updateValue(id, value) {
   const element = document.querySelector(`[data-value-id="${id}"]`);
@@ -435,38 +366,22 @@ function updateValue(id, value) {
 
 function updateWindIndicator(directionText) {
   let rotation = 0;
-  switch (directionText) {
-    case "Utara":
-      rotation = 0;
-      break;
-    case "Timur Laut":
-      rotation = 45;
-      break;
-    case "Timur":
-      rotation = 90;
-      break;
-    case "Tenggara":
-      rotation = 135;
-      break;
-    case "Selatan":
-      rotation = 180;
-      break;
-    case "Barat Daya":
-      rotation = 225;
-      break;
-    case "Barat":
-      rotation = 270;
-      break;
-    case "Barat Laut":
-      rotation = 315;
-      break;
+  if (directionText) {
+      switch (directionText) {
+        case "Utara": rotation = 0; break;
+        case "Timur Laut": rotation = 45; break;
+        case "Timur": rotation = 90; break;
+        case "Tenggara": rotation = 135; break;
+        case "Selatan": rotation = 180; break;
+        case "Barat Daya": rotation = 225; break;
+        case "Barat": rotation = 270; break;
+        case "Barat Laut": rotation = 315; break;
+      }
+      if (windArrow) windArrow.style.transform = `rotate(${rotation}deg)`;
+  } else {
+      if (windArrow) windArrow.style.transform = `rotate(0deg)`; // Reset
   }
-  if (windArrow) {
-    windArrow.style.transform = `rotate(${rotation}deg)`;
-  }
-  if (windDirectionText) {
-    windDirectionText.innerText = directionText;
-  }
+  if (windDirectionText) windDirectionText.innerText = directionText || "--";
 }
 
 function setupEventListeners() {
@@ -474,6 +389,19 @@ function setupEventListeners() {
   const startButton = document.getElementById("startButton");
   const closeModalButton = document.getElementById("closeModalButton");
   const projectForm = document.getElementById("projectForm");
+  const projectTypeSelect = document.getElementById("projectType");
+  const riverLengthContainer = document.getElementById("riverLengthContainer");
+
+  // Tampilkan/sembunyikan input panjang sungai
+  projectTypeSelect.addEventListener("change", () => {
+    const selected = projectTypeSelect.value;
+    if (selected === 'air' || selected === 'semua') {
+      riverLengthContainer.style.display = "block";
+    } else {
+      riverLengthContainer.style.display = "none";
+    }
+  });
+
   startButton.addEventListener("click", () => {
     modal.style.display = "block";
   });
@@ -485,27 +413,30 @@ function setupEventListeners() {
       modal.style.display = "none";
     }
   });
+
   projectForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const projectName = document.getElementById("projectName").value;
     const userName = document.getElementById("userName").value;
     const location = document.getElementById("location").value;
+    const projectType = document.getElementById("projectType").value;
     const riverLength = document.getElementById("riverlength").value;
+    
     handleControlClick("start_session", {
       projectName,
       userName,
       location,
+      projectType,
       riverLength,
     });
+    
     modal.style.display = "none";
     projectForm.reset();
+    riverLengthContainer.style.display = "none"; // Reset tampilan
   });
-  document
-    .getElementById("finishButton")
-    .addEventListener("click", () => handleControlClick("finish_session"));
-  document
-    .getElementById("dummyButton")
-    .addEventListener("click", () => handleControlClick("send_dummy_data"));
+
+  document.getElementById("finishButton").addEventListener("click", () => handleControlClick("finish_session"));
+  document.getElementById("dummyButton").addEventListener("click", () => handleControlClick("send_dummy_data"));
 }
 
 async function handleControlClick(action, data = {}) {
@@ -518,7 +449,9 @@ async function handleControlClick(action, data = {}) {
     const response = await fetch(url, { method: "POST", body });
     const result = await response.json();
     alert(result.message);
-    if (result.status === "success") fetchAndUpdateDashboard();
+    if (result.status === "success") {
+      fetchAndUpdateDashboard();
+    }
   } catch (error) {
     alert("Terjadi kesalahan saat mengirim perintah.");
     console.error(`Gagal melakukan aksi '${action}':`, error);
