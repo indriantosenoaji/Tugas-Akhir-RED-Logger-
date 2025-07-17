@@ -1451,4 +1451,171 @@ body {
   color: var(--text-primary);
 }
 
+/* Tambahan styling untuk Kartu Peta dan Tampilan Waktu */
 
+/* Pastikan kartu peta bisa menampung map dan teks waktu */
+#card-map {
+  padding: 0; /* Hapus padding default agar peta bisa penuh */
+  display: flex;
+  flex-direction: column; /* Susun elemen secara vertikal */
+}
+
+/* Buat peta mengisi ruang yang tersedia */
+#card-map #map {
+  flex-grow: 1;
+  border-radius: 16px 16px 0 0; /* Jaga sudut atas tetap melengkung */
+}
+
+/* Styling untuk teks waktu */
+.time-display {
+  padding: 0.5rem 1rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary); /* Samakan dengan latar belakang kartu */
+  border-top: 1px solid var(--border-color);
+  border-radius: 0 0 16px 16px; /* Buat sudut bawah melengkung */
+}
+
+/* Styling Baru untuk Header Dashboard */
+
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap; /* Memastikan header responsif */
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.session-info {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1; /* Membuatnya mengisi ruang di tengah */
+    justify-content: center;
+    background-color: var(--bg-secondary);
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.info-item .icon {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.5px;
+    opacity: 0.8;
+}
+
+/* Penyesuaian untuk layar yang lebih kecil */
+@media (max-width: 1024px) {
+    .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    .session-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .controls {
+        justify-content: flex-end;
+    }
+}
+
+/* Styling Baru untuk Indikator dan Penyesuaian Header */
+
+.app-header {
+    align-items: center;
+}
+
+.session-info {
+    flex-grow: 1; /* Biarkan info sesi mengisi ruang */
+    flex-shrink: 1;
+    min-width: 200px;
+}
+
+.project-type-indicators {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0 1rem;
+}
+
+.indicator-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 20px; /* Membuatnya lebih bulat seperti 'pill' */
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+    opacity: 0.4; /* Kondisi default (tidak aktif) */
+    transition: all 0.3s ease-in-out;
+}
+
+.indicator-item .icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Style untuk indikator yang aktif */
+.indicator-item.active {
+    opacity: 1;
+    color: var(--text-primary);
+}
+
+#indicator-surya.active { background-color: #e0af6830; border-color: #e0af68; }
+#indicator-angin.active { background-color: #bb9af730; border-color: #bb9af7; }
+#indicator-air.active   { background-color: #7aa2f730; border-color: #7aa2f7; }
+
+
+/* Penyesuaian untuk layar yang lebih kecil */
+@media (max-width: 1200px) {
+    .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .project-type-indicators, .session-info {
+        order: 1; /* Pindahkan ke atas di mobile */
+    }
+
+    .header-left, .controls {
+        order: 2; /* Pindahkan ke bawah di mobile */
+        justify-content: space-between;
+    }
+
+    .session-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}

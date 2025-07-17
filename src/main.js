@@ -33,7 +33,9 @@ document.addEventListener("DOMContentLoaded", () => {
   setupSidebarToggle();
   loadHistoryPage();
   fetchAndUpdateDashboard();
-  setInterval(fetchAndUpdateDashboard, 1000);
+  updateLiveTime();
+  setInterval(updateLiveTime, 500);
+  setInterval(fetchAndUpdateDashboard, 500);
 });
 
 function setupSidebarToggle() {
@@ -221,17 +223,44 @@ async function loadSessionDetails(sessionId, projectName) {
 function initializeMap() {
   windArrow = document.getElementById("windArrow");
   windDirectionText = document.getElementById("windDirectionText");
-  map = L.map("map", { zoomControl: false }).setView([-5.3971, 105.2667], 30);
+  
+  // Tambahkan 'attributionControl: false' untuk menghilangkan atribusi default
+  map = L.map("map", { 
+      zoomControl: false, 
+      attributionControl: false 
+  }).setView([-5.3971, 105.2667], 15);
+
   L.control.zoom({ position: "bottomright" }).addTo(map);
   L.tileLayer(
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  {
-    attribution:
-    "&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
-    maxZoom: 20,
-  }
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      // Kita tidak perlu lagi mendefinisikan atribusi di sini
+      maxZoom: 20,
+    }
   ).addTo(map);
   marker = L.marker([-5.3971, 105.2667]).addTo(map);
+}
+
+function updateLiveTime() {
+    const timeDisplay = document.getElementById('time-display');
+    if (!timeDisplay) return; // Hentikan jika elemen tidak ditemukan
+
+    const now = new Date();
+    const options = {
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    };
+
+    // Format waktu ke dalam Bahasa Indonesia
+    const formattedTime = now.toLocaleString('id-ID', options).replace(/\./g, ':');
+
+    timeDisplay.textContent = formattedTime;
 }
 
 function initializeCharts() {
@@ -271,53 +300,72 @@ async function fetchAndUpdateDashboard() {
 
 function updateUI(data) {
   const { sessionInfo, timeSeriesData } = data;
+  const projectType = sessionInfo?.ProjectType || '';
+
+  // --- BAGIAN BARU: Update informasi di Header & Indikator ---
+  if (sessionInfo) {
+    document.getElementById('sessionProjectName').textContent = sessionInfo.Nama_Proyek || 'Tidak Ada Sesi';
+    document.getElementById('sessionUserName').textContent = sessionInfo.Nama_User || '-';
+    document.getElementById('sessionLocation').textContent = sessionInfo.Lokasi_Teks || '-';
+
+    
+    // Update Indikator Tipe Proyek
+    const suryaIndicator = document.getElementById('indicator-surya');
+    const anginIndicator = document.getElementById('indicator-angin');
+    const airIndicator = document.getElementById('indicator-air');
+
+    // Cek dan set kelas 'active'
+    suryaIndicator.classList.toggle('active', projectType.includes('surya') || projectType === 'semua');
+    anginIndicator.classList.toggle('active', projectType.includes('angin') || projectType === 'semua');
+    airIndicator.classList.toggle('active', projectType.includes('air') || projectType === 'semua');
+  }
 
   const isActive = (type) => {
-  if (currentProjectType === 'semua') return true;
-  const types = currentProjectType.split('-');
-  return types.includes(type);
+    if (projectType === 'semua') return true;
+    const types = projectType.split('-');
+    return types.includes(type);
   };
   
   if (!timeSeriesData || timeSeriesData.length === 0) {
-  updateValue("iradiasi", "0.0");
-  updateValue("suhu", "0.0");
-  updateValue("kelembapan", "0.0");
-  updateValue("angin", "0.0");
-  updateValue("kecepatanAir", "0.00");
-  updateValue("kedalamanAir", "0.0");
-  return;
+    updateValue("iradiasi", "0.0");
+    updateValue("suhu", "0.0");
+    updateValue("kelembapan", "0.0");
+    updateValue("angin", "0.0");
+    updateValue("kecepatanAir", "0.00");
+    updateValue("kedalamanAir", "0.0");
+    return;
   }
   
   const lastDataPoint = timeSeriesData[timeSeriesData.length - 1];
 
   if (isActive('surya')) {
-  updateValue("iradiasi", parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1));
-  updateValue("suhu", parseFloat(lastDataPoint.SuhuC || 0).toFixed(1));
-  updateValue("kelembapan", parseFloat(lastDataPoint.Kelembapan || 0).toFixed(1));
+    updateValue("iradiasi", parseFloat(lastDataPoint.IradiasiWm2 || 0).toFixed(1));
+    updateValue("suhu", parseFloat(lastDataPoint.SuhuC || 0).toFixed(1));
+    updateValue("kelembapan", parseFloat(lastDataPoint.Kelembapan || 0).toFixed(1));
   } else {
-  updateValue("iradiasi", "N/A");
-  updateValue("suhu", "N/A");
-  updateValue("kelembapan", "N/A");
+    updateValue("iradiasi", "N/A");
+    updateValue("suhu", "N/A");
+    updateValue("kelembapan", "N/A");
   }
   
   if (isActive('angin')) {
-  updateValue("angin", parseFloat(lastDataPoint.Kecepatananginms || 0).toFixed(1));
-  updateWindIndicator(lastDataPoint.Arahangin || "");
+    updateValue("angin", parseFloat(lastDataPoint.Kecepatananginms || 0).toFixed(1));
+    updateWindIndicator(lastDataPoint.Arahangin || "");
   } else {
-  updateValue("angin", "N/A");
-  updateWindIndicator("");
+    updateValue("angin", "N/A");
+    updateWindIndicator("");
   }
 
   if (isActive('air')) {
-  updateValue("kecepatanAir", parseFloat(lastDataPoint.KecepatanAirms || 0).toFixed(2));
-  updateValue("kedalamanAir", parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1));
+    updateValue("kecepatanAir", parseFloat(lastDataPoint.KecepatanAirms || 0).toFixed(2));
+    updateValue("kedalamanAir", parseFloat(lastDataPoint.KedalamanAircm || 0).toFixed(1));
   } else {
-  updateValue("kecepatanAir", "N/A");
-  updateValue("kedalamanAir", "N/A");
+    updateValue("kecepatanAir", "N/A");
+    updateValue("kedalamanAir", "N/A");
   }
 
   const labels = timeSeriesData.map((d) =>
-  new Date(d.Waktu).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+    new Date(d.Waktu).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
   );
 
   const iradiasiData = isActive('surya') ? timeSeriesData.map((d) => d.IradiasiWm2) : [];
@@ -328,31 +376,36 @@ function updateUI(data) {
   const kedalamanAirData = isActive('air') ? timeSeriesData.map((d) => d.KedalamanAircm) : [];
 
   const baseChartOption = {
-  tooltip: { trigger: "axis", backgroundColor: "rgba(36, 40, 59, 0.9)", borderColor: "#414868" },
-  xAxis: { type: "category", boundaryGap: false, data: labels },
-  yAxis: { type: "value", splitLine: { lineStyle: { color: "#363b52" } } },
-  grid: { left: "3%", right: "8%", bottom: "18%", top: "15%", containLabel: true },
+    tooltip: { trigger: "axis", backgroundColor: "rgba(36, 40, 59, 0.9)", borderColor: "#414868" },
+    xAxis: { type: "category", boundaryGap: false, data: labels },
+    yAxis: { type: "value", splitLine: { lineStyle: { color: "#363b52" } } },
+    grid: { left: "3%", right: "8%", bottom: "18%", top: "15%", containLabel: true },
   };
+  
   const createGradient = (color) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `${color}80` }, { offset: 1, color: `${color}00` }]);
   
   charts.iradiasiChart?.setOption({ ...baseChartOption, series: [{ name: "Iradiasi", type: "line", data: iradiasiData, smooth: true, color: "#e0af68", areaStyle: { color: createGradient("#e0af68") } }] });
   charts.anginChart?.setOption({ ...baseChartOption, series: [{ name: "Angin", type: "line", data: anginData, smooth: true, color: "#bb9af7", areaStyle: { color: createGradient("#bb9af7") } }] });
-  charts.kecepatanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kecepatan Air", type: "line", data: kecepatanAirData, smooth: true, color: "#7dcfff", areaStyle: { color: createGradient("#7dcfff") } }] });
-  charts.kedalamanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kedalaman Air", type: "line", data: kedalamanAirData, smooth: true, color: "#9ece6a", areaStyle: { color: createGradient("#9ece6a") } }] });
-  charts.suhuChart?.setOption({ ...baseChartOption, series: [{ name: "Suhu", type: "line", data: suhuData, smooth: true, color: "#f7768e", areaStyle: { color: createGradient("#f7768e") } }] });
-  charts.kelembapanChart?.setOption({ ...baseChartOption, series: [{ name: "Kelembapan", type: "line", data: kelembapanData, smooth: true, color: "#7aa2f7", areaStyle: { color: createGradient("#7aa2f7") } }] });
+  charts.suhuChart?.setOption({ ...baseChartOption, series: [{ name: "Suhu", type: "line", data: suhuData, smooth: true, color: "#9ece6a", areaStyle: { color: createGradient("#9ece6a") } }] });
+  charts.kelembapanChart?.setOption({ ...baseChartOption, series: [{ name: "Kelembapan", type: "line", data: kelembapanData, smooth: true, color: "#c5e4a5", areaStyle: { color: createGradient("#c5e4a5") } }] });
+  charts.kecepatanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kecepatan Air", type: "line", data: kecepatanAirData, smooth: true, color: "#7aa2f7", areaStyle: { color: createGradient("#7aa2f7") } }] });
+  charts.kedalamanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kedalaman Air", type: "line", data: kedalamanAirData, smooth: true, color: "#7dcfff", areaStyle: { color: createGradient("#7dcfff") } }] });
 
   if (lastDataPoint && lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
-  const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
-  
-  if (!isNaN(lat) && !isNaN(lon)) {
-    const newLatLng = [lat, lon];
-    map.setView(newLatLng, 15); 
-    const markerText = sessionInfo && sessionInfo.Lokasi_Teks 
-    ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}` 
-    : `<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-    marker.setLatLng(newLatLng).bindPopup(markerText).openPopup();
-  }
+    const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
+    if (!isNaN(lat) && !isNaN(lon)) {
+      const newLatLng = [lat, lon];
+      map.setView(newLatLng, 15); 
+      const markerText = sessionInfo && sessionInfo.Lokasi_Teks 
+        ? `<b>${sessionInfo.Lokasi_Teks}</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}` 
+        : `<b>Lokasi Terkini</b><br>${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      marker.setLatLng(newLatLng).bindPopup(markerText).openPopup();
+      marker.off('click'); 
+      marker.on('click', function() {
+        const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+        window.open(googleMapsUrl, '_blank');
+      });
+    }
   }
 }
 
@@ -391,16 +444,26 @@ function updateWindIndicator(directionText) {
 }
 
 function setupEventListeners() {
+  // Event listener untuk tombol logout
   const logoutButton = document.getElementById("logoutButton");
   if (logoutButton) {
-    logoutButton.addEventListener('click', () => {
-      sessionStorage.removeItem('isLoggedIn');
-      window.location.href = '/login.html';
-    });
+      logoutButton.addEventListener('click', () => {
+          sessionStorage.removeItem('isLoggedIn');
+          window.location.href = '/login.html';
+      });
   }
 
+  // Event listener untuk tombol Selesai & Arsipkan
   document.getElementById("finishButton")?.addEventListener("click", () => handleControlClick("finish_session"));
-  document.getElementById("dummyButton")?.addEventListener("click", () => handleControlClick("send_dummy_data"));
+
+  // --- KODE BARU UNTUK TOMBOL DUMMY DI SIDEBAR ---
+  const sidebarDummyButton = document.getElementById("sidebarDummyButton");
+  if (sidebarDummyButton) {
+      sidebarDummyButton.addEventListener("click", (e) => {
+          e.preventDefault(); // Mencegah link # bekerja
+          handleControlClick("send_dummy_data");
+      });
+  }
 }
 
 async function handleControlClick(action, data = {}) {
