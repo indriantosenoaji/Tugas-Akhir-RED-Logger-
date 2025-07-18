@@ -98,24 +98,6 @@ body {
   color: #1a1b26;
 }
 
-.dashboard-grid {
-  display: grid;
-  gap: 0.8rem;
-  grid-template-columns: 1fr;
-  grid-template-areas:
-    "arah-angin"
-    "map"
-    "iradiasi"
-    "suhu"
-    "kelembapan"
-    "kecepatan-angin"
-    "kecepatan-air"
-    "kedalaman-air";
-  flex: 1;
-  overflow: hidden;
-  max-height: calc(100vh - 140px);
-}
-
 .card {
   background-color: rgba(36, 40, 59, 0.6);
   -webkit-backdrop-filter: blur(10px);
@@ -163,31 +145,6 @@ body {
 }
 .latest-value.updated span {
   color: var(--accent-green);
-}
-
-#card-iradiasi {
-  grid-area: iradiasi;
-}
-#card-suhu {
-  grid-area: suhu;
-}
-#card-kelembapan {
-  grid-area: kelembapan;
-}
-#card-arah-angin {
-  grid-area: arah-angin;
-}
-#card-map {
-  grid-area: map;
-}
-#card-angin {
-  grid-area: kecepatan-angin;
-}
-#card-kecepatan-air {
-  grid-area: kecepatan-air;
-}
-#card-kedalaman-air {
-  grid-area: kedalaman-air;
 }
 
 .map-card {
@@ -500,146 +457,6 @@ body {
   color: var(--text-secondary);
 }
 
-@media (max-width: 767px) {
-  .app-header {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.8rem;
-    margin-bottom: 0.8rem;
-    padding: 0.5rem;
-  }
-
-  .app-header h1 {
-    font-size: 1.3rem;
-    text-align: center;
-  }
-
-  .controls {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .btn {
-    padding: 0.6rem 1rem;
-    font-size: 0.9rem;
-    min-width: 140px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .btn .icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  .btn span {
-    font-size: 0.85rem;
-    display: inline;
-  }
-
-  .dashboard-grid {
-    gap: 0.8rem;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "arah-angin"
-      "map"
-      "iradiasi"
-      "suhu"
-      "kelembapan"
-      "kecepatan-angin"
-      "kecepatan-air"
-      "kedalaman-air";
-    max-height: none;
-    overflow: visible;
-    flex: none;
-    height: auto;
-  }
-
-  .card {
-    padding: 0.8rem;
-    min-height: 180px;
-  }
-
-  .card-header h3 {
-    font-size: 1rem;
-  }
-
-  .card-header .icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  .latest-value {
-    font-size: 1.2rem;
-  }
-
-  .chart-container {
-    min-height: 140px;
-    height: 140px;
-  }
-
-  .map-card {
-    min-height: 250px;
-    margin-top: 0;
-    padding: 0;
-  }
-
-  #map {
-    height: 100%;
-    width: 100%;
-    min-height: 250px;
-    border-radius: 16px;
-  }
-
-  .wind-card {
-    min-height: 180px;
-    gap: 0.8rem;
-  }
-
-  .compass {
-    width: 90px;
-    height: 90px;
-  }
-
-  .compass-arrow {
-    border-bottom: 40px solid var(--accent-red);
-    top: 2px;
-  }
-
-  .wind-text {
-    font-size: 1.1rem;
-  }
-
-  .history-layout {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    height: auto;
-  }
-
-  .session-list-container {
-    max-height: 300px;
-    overflow-y: auto;
-  }
-
-  .session-detail-container {
-    height: auto;
-  }
-
-  .session-detail-content table {
-    font-size: 0.8rem;
-    overflow-x: auto;
-    display: block;
-    white-space: nowrap;
-  }
-
-  .session-detail-content th,
-  .session-detail-content td {
-    padding: 0.4rem 0.3rem;
-  }
-}
-
 @media (max-width: 1024px) {
   body {
     overflow: auto;
@@ -676,79 +493,9 @@ body {
     min-height: 100vh;
   }
 
-  .dashboard-grid {
-    max-height: none;
-    overflow: visible;
-    flex: none;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "arah-angin"
-      "map"
-      "iradiasi"
-      "suhu"
-      "kelembapan"
-      "kecepatan-angin"
-      "kecepatan-air"
-      "kedalaman-air";
-    gap: 1rem;
-    padding-bottom: 2rem;
-  }
-
   .page {
     padding: 1rem;
     height: auto;
-  }
-
-  .dashboard-grid {
-    display: grid;
-    gap: 0.8rem;
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "arah-angin"
-      "map"
-      "iradiasi"
-      "suhu"
-      "kelembapan"
-      "kecepatan-angin"
-      "kecepatan-air"
-      "kedalaman-air";
-    max-height: none;
-  }
-
-  .chart-container {
-    min-height: 100px;
-    max-height: 140px;
-  }
-
-  .map-card {
-    min-height: 200px;
-    max-height: 250px;
-  }
-
-  .wind-card {
-    min-height: 150px;
-    max-height: 180px;
-  }
-
-  .history-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    height: auto;
-    padding: 0;
-  }
-
-  .session-list-container {
-    max-height: 40vh;
-    overflow-y: auto;
-    margin-bottom: 1rem;
-  }
-
-  .session-detail-container {
-    flex: 1;
-    overflow-y: auto;
-    max-height: 50vh;
   }
 
   .sidebar-overlay {
@@ -809,310 +556,6 @@ body {
   .map-card {
     min-height: 250px;
     margin-top: 1rem;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1199px) {
-  body {
-    overflow: hidden;
-  }
-
-  .app-container {
-    padding: 1.2rem;
-  }
-
-  .app-header h1 {
-    font-size: 1.4rem;
-  }
-
-  .dashboard-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "arah-angin arah-angin"
-      "map map"
-      "iradiasi suhu"
-      "kecepatan-angin kelembapan"
-      "kecepatan-air kedalaman-air";
-    max-height: calc(100vh - 140px);
-    gap: 1rem;
-    overflow: hidden;
-  }
-
-  .chart-container {
-    min-height: 140px;
-    height: 140px;
-  }
-
-  .map-card {
-    min-height: 220px;
-  }
-
-  .wind-card {
-    min-height: 180px;
-  }
-
-  .latest-value {
-    font-size: 1.3rem;
-  }
-
-  .compass {
-    width: 90px;
-    height: 90px;
-  }
-
-  .compass-arrow {
-    border-bottom: 42px solid var(--accent-red);
-  }
-
-  .history-layout {
-    grid-template-columns: 300px 1fr;
-    gap: 1.2rem;
-    height: calc(100vh - 140px);
-  }
-}
-
-@media (min-width: 1200px) {
-  body {
-    overflow: hidden;
-  }
-
-  .app-layout {
-    height: 100vh;
-    grid-template-columns: 240px 1fr;
-    transition: grid-template-columns 0.3s ease-in-out;
-  }
-
-  .app-container {
-    height: 100vh;
-  }
-
-  .app-layout.sidebar-collapsed {
-    grid-template-columns: 0 1fr;
-  }
-
-  .sidebar {
-    position: static !important;
-    left: auto !important;
-    width: 240px;
-    transform: none !important;
-    transition: width 0.3s ease-in-out, opacity 0.3s ease-in-out;
-    overflow: hidden;
-  }
-
-  .app-layout.sidebar-collapsed .sidebar {
-    width: 0;
-    opacity: 0;
-    margin: 0;
-    padding: 0;
-    border-right: none;
-    min-width: 0;
-  }
-
-  .main-content {
-    height: 100vh;
-    overflow-y: hidden;
-    transition: margin-left 0.3s ease-in-out;
-  }
-
-  .sidebar-overlay {
-    display: none !important;
-  }
-
-  .app-layout.sidebar-collapsed .sidebar * {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .dashboard-grid {
-    flex: 1;
-    grid-template-columns: 1fr 1.5fr 1fr;
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      "iradiasi      arah-angin  suhu"
-      "kecepatan-angin  map         kelembapan"
-      "kecepatan-air    map         kedalaman-air";
-    min-height: 0;
-    max-height: calc(100vh - 140px);
-    gap: 0.8rem;
-  }
-
-  .chart-container {
-    min-height: 100px;
-    max-height: 150px;
-  }
-
-  .map-card {
-    min-height: 250px;
-    max-height: 350px;
-  }
-
-  .wind-card {
-    min-height: 180px;
-    max-height: 220px;
-  }
-
-  #card-iradiasi {
-    grid-area: iradiasi;
-  }
-  #card-angin {
-    grid-area: kecepatan-angin;
-  }
-  #card-kecepatan-air {
-    grid-area: kecepatan-air;
-  }
-  #card-suhu {
-    grid-area: suhu;
-  }
-  #card-kelembapan {
-    grid-area: kelembapan;
-  }
-  #card-kedalaman-air {
-    grid-area: kedalaman-air;
-  }
-  #card-arah-angin {
-    grid-area: arah-angin;
-  }
-  #card-map {
-    grid-area: map;
-  }
-}
-
-@media (max-width: 480px) {
-  body {
-    overflow: auto;
-  }
-
-  .main-content {
-    overflow-y: auto;
-    height: auto;
-  }
-
-  .page {
-    padding: 0.5rem;
-    height: auto;
-  }
-
-  .dashboard-grid {
-    max-height: none;
-    overflow: visible;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.8rem;
-  }
-
-  .app-header {
-    padding: 0.4rem 0.5rem;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-    position: sticky;
-    top: 0;
-    background-color: var(--bg-primary);
-    z-index: 100;
-  }
-
-  .app-header h1 {
-    font-size: 1rem;
-    flex: 1;
-    text-align: center;
-    margin: 0;
-  }
-
-  .controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    width: 100%;
-    margin-top: 0.5rem;
-  }
-
-  .btn {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.7rem;
-    min-width: auto;
-    flex: 1;
-    max-width: 100px;
-  }
-
-  .btn .icon {
-    width: 12px;
-    height: 12px;
-  }
-
-  .btn span {
-    font-size: 0.65rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .sidebar-toggle {
-    padding: 0.3rem;
-    margin-right: 0.3rem;
-  }
-
-  .sidebar-toggle .icon {
-    width: 20px;
-    height: 20px;
-  }
-
-  .card {
-    padding: 0.5rem;
-    min-height: 120px;
-    margin-bottom: 0.5rem;
-  }
-
-  .card-header {
-    margin-bottom: 0.3rem;
-    gap: 0.3rem;
-  }
-
-  .card-header h3 {
-    font-size: 0.8rem;
-    gap: 0.3rem;
-  }
-
-  .card-header .icon {
-    width: 12px;
-    height: 12px;
-  }
-
-  .latest-value {
-    font-size: 0.9rem;
-  }
-
-  .chart-container {
-    min-height: 100px;
-    height: 100px;
-  }
-
-  .card {
-    padding: 0.5rem;
-    min-height: 130px;
-    margin-bottom: 0.5rem;
-  }
-
-  .map-card {
-    min-height: 150px;
-    padding: 0.3rem;
-  }
-
-  #map {
-    min-height: 140px;
-    border-radius: 12px;
-  }
-
-  .wind-card {
-    min-height: 120px;
-    gap: 0.4rem;
-    padding: 0.5rem;
-  }
-
-  .compass {
-    width: 60px;
-    height: 60px;
   }
 }
 
@@ -1185,10 +628,6 @@ body {
 
   .page {
     padding: 0.5rem;
-  }
-
-  .dashboard-grid {
-    gap: 0.6rem;
   }
 
   .card {
@@ -1294,11 +733,6 @@ body {
 
   .page {
     padding: 0.3rem;
-  }
-
-  .dashboard-grid {
-    gap: 0.4rem;
-    margin-top: 0.3rem;
   }
 
   .card {
@@ -1618,4 +1052,139 @@ body {
         align-items: flex-start;
         gap: 0.75rem;
     }
+}
+
+/* Perbaikan untuk Layout Halaman Histori */
+
+.history-layout {
+    display: grid;
+    /* Membuat kolom pertama 350px dan kolom kedua mengisi sisa ruang */
+    grid-template-columns: 350px 1fr; 
+    gap: 1.5rem;
+    /* Kunci utama: set tinggi layout agar mengisi sisa tinggi layar */
+    height: calc(100vh - 120px); 
+    /* Pastikan konten tidak meluber */
+    overflow: hidden; 
+}
+
+/* Atur kedua kontainer agar tingginya bisa fleksibel */
+.session-list-container,
+.session-detail-container {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Mencegah konten di dalamnya meluber */
+}
+
+/* Buat area list dan detail bisa di-scroll secara internal */
+.session-list,
+.session-detail-content {
+    overflow-y: auto; /* Tambahkan scroll jika konten lebih tinggi dari kontainer */
+    flex-grow: 1; /* Biarkan elemen ini mengisi sisa ruang vertikal */
+}
+
+/* Sedikit penyesuaian untuk layar kecil agar tidak rusak */
+@media (max-width: 767px) {
+    .history-layout {
+        grid-template-columns: 1fr; /* Tumpuk di layar kecil */
+        height: auto; /* Tinggi otomatis */
+    }
+
+    .session-list-container {
+        max-height: 40vh; /* Batasi tinggi list di mobile */
+    }
+}
+
+/* Styling untuk kartu ringkas (Panjang Sungai) */
+.compact-card {
+    padding: 0.8rem;
+    flex-direction: row; /* Membuat header dan value sejajar */
+    align-items: center;
+    min-height: 0; /* Menghapus tinggi minimal agar bisa ringkas */
+}
+.compact-card .card-header {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+/* =============================================== */
+/* Tata Letak Dashboard Grid Profesional (BARU)    */
+/* =============================================== */
+
+.dashboard-grid {
+    display: grid;
+    gap: 1.5rem; /* Jarak antar kolom */
+    height: calc(100vh - 120px); /* Mengisi sisa tinggi layar */
+    align-items: stretch;
+}
+
+/* Pengaturan default untuk semua ukuran layar (Mobile First) */
+.dashboard-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+}
+.grid-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Tablet (2 kolom) */
+@media (min-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+        height: auto;
+    }
+    .column-middle {
+        /* Gabungkan kolom tengah ke kolom kiri di tablet */
+        grid-column: 1 / 2;
+        grid-row: 2 / 3;
+    }
+    .column-right {
+        /* Geser kolom kanan */
+        grid-column: 2 / 3;
+        grid-row: 1 / 3;
+    }
+}
+
+/* Desktop (3 kolom) - Layout utama yang Anda inginkan */
+@media (min-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr 1.5fr 1fr; /* Kiri | Tengah (lebih lebar) | Kanan */
+        height: calc(100vh - 120px);
+    }
+    /* Kembalikan urutan kolom seperti semula */
+    .column-left { grid-column: 1; grid-row: 1; }
+    .column-middle { grid-column: 2; grid-row: 1; }
+    .column-right { grid-column: 3; grid-row: 1; }
+
+    /* Atur tinggi kartu di kolom kiri dan kanan agar sama */
+    .column-left .card,
+    .column-right .card {
+        flex: 1; /* Ini kuncinya: membuat tinggi semua kartu sama */
+    }
+
+    /* Atur komposisi kolom tengah */
+    .column-middle #card-arah-angin {
+        flex-basis: 220px; /* Beri tinggi tetap untuk kartu arah angin */
+    }
+    .column-middle #card-panjang-sungai {
+        flex-grow: 0; /* Jangan membesar */
+        flex-shrink: 0; /* Jangan menyusut */
+    }
+    .column-middle #card-map {
+        flex-grow: 1; /* Biarkan peta mengisi sisa ruang */
+        min-height: 250px;
+    }
+}
+
+/* Pastikan styling kartu ringkas tetap ada */
+.compact-card {
+    padding: 0.8rem;
+    flex-direction: row; 
+    align-items: center;
+    min-height: 0;
+}
+.compact-card .card-header {
+    width: 100%;
+    margin-bottom: 0;
 }

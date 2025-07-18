@@ -3,8 +3,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import * as echarts from "echarts";
 
-if (sessionStorage.getItem('isLoggedIn') !== 'true') {
-  window.location.href = '/login.html';
+if (sessionStorage.getItem('isLoggedIn') !== 'true' && !window.location.pathname.includes('login.html')) {
+    window.location.href = '/login.html';
 }
 
 const MASTER_WEB_APP_URL =
@@ -17,25 +17,37 @@ let windArrow, windDirectionText;
 let currentProjectType = 'semua';
 
 document.addEventListener("DOMContentLoaded", () => {
-  const targetPage = sessionStorage.getItem('targetPage');
-  if (targetPage === 'history') {
-    document.getElementById('page-dashboard').classList.add('page-hidden');
-    document.getElementById('page-history').classList.remove('page-hidden');
-    document.querySelector('.nav-link[data-page="dashboard"]').classList.remove('active');
-    document.querySelector('.nav-link[data-page="history"]').classList.add('active');
-    sessionStorage.removeItem('targetPage');
-  }
+    // --- KUNCI PERBAIKAN ---
+    // Cek apakah kita berada di halaman dashboard utama dengan mencari elemen unik.
+    const dashboardPage = document.getElementById('page-dashboard');
 
-  initializeMap();
-  initializeCharts();
-  setupEventListeners();
-  setupNavigation();
-  setupSidebarToggle();
-  loadHistoryPage();
-  fetchAndUpdateDashboard();
-  updateLiveTime();
-  setInterval(updateLiveTime, 500);
-  setInterval(fetchAndUpdateDashboard, 500);
+    // Hanya jalankan fungsi-fungsi spesifik dashboard JIKA elemennya ada.
+    if (dashboardPage) {
+        initializeMap();
+        initializeCharts();
+        loadHistoryPage();
+        updateLiveTime();
+        
+        // Panggil pertama kali, lalu set interval hanya di halaman ini.
+        fetchAndUpdateDashboard();
+        setInterval(fetchAndUpdateDashboard, 1000);
+        setInterval(updateLiveTime, 1000);
+
+        // Cek jika ada navigasi ke tab histori.
+        const targetPage = sessionStorage.getItem('targetPage');
+        if (targetPage === 'history') {
+            dashboardPage.classList.add('page-hidden');
+            document.getElementById('page-history').classList.remove('page-hidden');
+            document.querySelector('.nav-link[data-page="dashboard"]').classList.remove('active');
+            document.querySelector('.nav-link[data-page="history"]').classList.add('active');
+            sessionStorage.removeItem('targetPage');
+        }
+    }
+
+    // Fungsi ini aman untuk dijalankan di semua halaman karena elemennya ada di layout utama.
+    setupEventListeners();
+    setupNavigation();
+    setupSidebarToggle();
 });
 
 function setupSidebarToggle() {
@@ -173,50 +185,65 @@ async function loadSessionDetails(sessionId, projectName) {
   detailContentEl.innerHTML = `<p>Memuat data...</p>`;
 
   try {
-  const response = await fetch(
-    `${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`
-  );
-  const details = await response.json();
+    const response = await fetch(
+      `${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`
+    );
+    const details = await response.json();
 
-  if (details.status === "error") throw new Error(details.message);
-  if (details.length === 0) {
-    detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
-    return;
-  }
+    if (details.status === "error") throw new Error(details.message);
+    if (details.length === 0) {
+      detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
+      return;
+    }
 
-  let tableHTML = `
-    <table>
-    <thead>
-      <tr>
-      <th>Waktu</th>
-      <th>Iradiasi</th>
-      <th>Suhu</th>
-      <th>Kelembapan</th>
-      <th>Angin</th>
-      <th>Kecep. Air</th>
-      <th>Kedal. Air</th>
-      </tr>
-    </thead>
-    <tbody>
-  `;
-  details.forEach((row) => {
-    tableHTML += `
-    <tr>
-      <td>${new Date(row.Waktu).toLocaleTimeString("id-ID")}</td>
-      <td>${row.IradiasiWm2 || "--"}</td>
-      <td>${row.SuhuC || "--"}</td>
-      <td>${row.Kelembapan || "--"}</td>
-      <td>${row.Kecepatananginms || "--"}</td>
-      <td>${row.KecepatanAirms || "--"}</td>
-      <td>${row.KedalamanAircm || "--"}</td>
-    </tr>
+    // --- PERBAIKAN: Tambahkan kolom baru di header tabel ---
+    let tableHTML = `
+      <div style="overflow-x: auto;"> <table>
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Iradiasi</th>
+            <th>Suhu</th>
+            <th>Kelembapan</th>
+            <th>Kecep. Angin</th>
+            <th>Arah Angin</th>
+            <th>Kecep. Air</th>
+            <th>Kedal. Air</th>
+            <th>Lokasi Surya/Angin</th>
+            <th>Lokasi Air</th>
+          </tr>
+        </thead>
+        <tbody>
     `;
-  });
-  tableHTML += `</tbody></table>`;
-  detailContentEl.innerHTML = tableHTML;
+
+    const formatValueWithUnit = (value, unit) => {
+        return (value !== null && value !== undefined && value !== '') ? `${value} ${unit}` : "--";
+    };
+
+    details.forEach((row) => {
+      // --- PERBAIKAN: Isi data ke dalam kolom-kolom baru ---
+      tableHTML += `
+        <tr>
+          <td>${new Date(row.Waktu).toLocaleTimeString("id-ID")}</td>
+          <td>${formatValueWithUnit(row.IradiasiWm2, 'W/m²')}</td>
+          <td>${formatValueWithUnit(row.SuhuC, '°C')}</td>
+          <td>${formatValueWithUnit(row.Kelembapan, '%')}</td>
+          <td>${formatValueWithUnit(row.Kecepatananginms, 'm/s')}</td>
+          <td>${row.Arahangin || '--'}</td>
+          <td>${formatValueWithUnit(row.KecepatanAirms, 'm/s')}</td>
+          <td>${formatValueWithUnit(row.KedalamanAircm, 'cm')}</td>
+          <td>${row.LokasiSuryaAngin || '--'}</td>
+          <td>${row.LokasiAir || '--'}</td>
+        </tr>
+      `;
+    });
+
+    tableHTML += `</tbody></table></div>`;
+    detailContentEl.innerHTML = tableHTML;
+
   } catch (error) {
-  detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
-  console.error(`Error loading details for session ${sessionId}:`, error);
+    detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
+    console.error(`Error loading details for session ${sessionId}:`, error);
   }
 }
 
@@ -302,22 +329,24 @@ function updateUI(data) {
   const { sessionInfo, timeSeriesData } = data;
   const projectType = sessionInfo?.ProjectType || '';
 
-  // --- BAGIAN BARU: Update informasi di Header & Indikator ---
-  if (sessionInfo) {
-    document.getElementById('sessionProjectName').textContent = sessionInfo.Nama_Proyek || 'Tidak Ada Sesi';
+  // Penjaga ini tetap penting sebagai lapisan keamanan kedua.
+  const sessionProjectNameEl = document.getElementById('sessionProjectName');
+  if (sessionProjectNameEl && sessionInfo) {
+    sessionProjectNameEl.textContent = sessionInfo.Nama_Proyek || 'Tidak Ada Sesi';
     document.getElementById('sessionUserName').textContent = sessionInfo.Nama_User || '-';
     document.getElementById('sessionLocation').textContent = sessionInfo.Lokasi_Teks || '-';
-
     
-    // Update Indikator Tipe Proyek
-    const suryaIndicator = document.getElementById('indicator-surya');
-    const anginIndicator = document.getElementById('indicator-angin');
-    const airIndicator = document.getElementById('indicator-air');
-
-    // Cek dan set kelas 'active'
-    suryaIndicator.classList.toggle('active', projectType.includes('surya') || projectType === 'semua');
-    anginIndicator.classList.toggle('active', projectType.includes('angin') || projectType === 'semua');
-    airIndicator.classList.toggle('active', projectType.includes('air') || projectType === 'semua');
+    document.getElementById('indicator-surya').classList.toggle('active', projectType.includes('surya') || projectType === 'semua');
+    document.getElementById('indicator-angin').classList.toggle('active', projectType.includes('angin') || projectType === 'semua');
+    document.getElementById('indicator-air').classList.toggle('active', projectType.includes('air') || projectType === 'semua');
+    
+    const panjangSungaiCard = document.getElementById('card-panjang-sungai');
+    if (projectType.includes('air') || projectType === 'semua') {
+      panjangSungaiCard.style.display = 'flex';
+      document.querySelector('[data-value-id="panjangSungai"]').textContent = sessionInfo.Panjang_Sungai || '0';
+    } else {
+      panjangSungaiCard.style.display = 'none';
+    }
   }
 
   const isActive = (type) => {
@@ -384,14 +413,14 @@ function updateUI(data) {
   
   const createGradient = (color) => new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: `${color}80` }, { offset: 1, color: `${color}00` }]);
   
-  charts.iradiasiChart?.setOption({ ...baseChartOption, series: [{ name: "Iradiasi", type: "line", data: iradiasiData, smooth: true, color: "#e0af68", areaStyle: { color: createGradient("#e0af68") } }] });
-  charts.anginChart?.setOption({ ...baseChartOption, series: [{ name: "Angin", type: "line", data: anginData, smooth: true, color: "#bb9af7", areaStyle: { color: createGradient("#bb9af7") } }] });
-  charts.suhuChart?.setOption({ ...baseChartOption, series: [{ name: "Suhu", type: "line", data: suhuData, smooth: true, color: "#9ece6a", areaStyle: { color: createGradient("#9ece6a") } }] });
-  charts.kelembapanChart?.setOption({ ...baseChartOption, series: [{ name: "Kelembapan", type: "line", data: kelembapanData, smooth: true, color: "#c5e4a5", areaStyle: { color: createGradient("#c5e4a5") } }] });
-  charts.kecepatanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kecepatan Air", type: "line", data: kecepatanAirData, smooth: true, color: "#7aa2f7", areaStyle: { color: createGradient("#7aa2f7") } }] });
-  charts.kedalamanAirChart?.setOption({ ...baseChartOption, series: [{ name: "Kedalaman Air", type: "line", data: kedalamanAirData, smooth: true, color: "#7dcfff", areaStyle: { color: createGradient("#7dcfff") } }] });
+  if (charts.iradiasiChart) charts.iradiasiChart.setOption({ ...baseChartOption, series: [{ name: "Iradiasi", type: "line", data: iradiasiData, smooth: true, color: "#e0af68", areaStyle: { color: createGradient("#e0af68") } }] });
+  if (charts.anginChart) charts.anginChart.setOption({ ...baseChartOption, series: [{ name: "Angin", type: "line", data: anginData, smooth: true, color: "#bb9af7", areaStyle: { color: createGradient("#bb9af7") } }] });
+  if (charts.suhuChart) charts.suhuChart.setOption({ ...baseChartOption, series: [{ name: "Suhu", type: "line", data: suhuData, smooth: true, color: "#9ece6a", areaStyle: { color: createGradient("#9ece6a") } }] });
+  if (charts.kelembapanChart) charts.kelembapanChart.setOption({ ...baseChartOption, series: [{ name: "Kelembapan", type: "line", data: kelembapanData, smooth: true, color: "#c5e4a5", areaStyle: { color: createGradient("#c5e4a5") } }] });
+  if (charts.kecepatanAirChart) charts.kecepatanAirChart.setOption({ ...baseChartOption, series: [{ name: "Kecepatan Air", type: "line", data: kecepatanAirData, smooth: true, color: "#7aa2f7", areaStyle: { color: createGradient("#7aa2f7") } }] });
+  if (charts.kedalamanAirChart) charts.kedalamanAirChart.setOption({ ...baseChartOption, series: [{ name: "Kedalaman Air", type: "line", data: kedalamanAirData, smooth: true, color: "#7dcfff", areaStyle: { color: createGradient("#7dcfff") } }] });
 
-  if (lastDataPoint && lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
+  if (map && lastDataPoint && lastDataPoint.Lokasi && typeof lastDataPoint.Lokasi === "string") {
     const [lat, lon] = lastDataPoint.Lokasi.split(",").map(Number);
     if (!isNaN(lat) && !isNaN(lon)) {
       const newLatLng = [lat, lon];
@@ -444,7 +473,6 @@ function updateWindIndicator(directionText) {
 }
 
 function setupEventListeners() {
-  // Event listener untuk tombol logout
   const logoutButton = document.getElementById("logoutButton");
   if (logoutButton) {
       logoutButton.addEventListener('click', () => {
@@ -453,18 +481,17 @@ function setupEventListeners() {
       });
   }
 
-  // Event listener untuk tombol Selesai & Arsipkan
   document.getElementById("finishButton")?.addEventListener("click", () => handleControlClick("finish_session"));
-
-  // --- KODE BARU UNTUK TOMBOL DUMMY DI SIDEBAR ---
+  
   const sidebarDummyButton = document.getElementById("sidebarDummyButton");
   if (sidebarDummyButton) {
       sidebarDummyButton.addEventListener("click", (e) => {
-          e.preventDefault(); // Mencegah link # bekerja
+          e.preventDefault();
           handleControlClick("send_dummy_data");
       });
   }
 }
+
 
 async function handleControlClick(action, data = {}) {
   const url = `${MASTER_WEB_APP_URL}`;
