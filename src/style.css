@@ -1338,5 +1338,16 @@ body {
 .session-list-container{
   overflow-y: auto; /* Tambahkan scroll jika konten lebih tinggi dari kontainer */
   min-height: 600px; /* Pastikan ada tinggi minimum */
+}
 
+/* Styling untuk kartu arah angin yang baru */
+#card-arah-angin .chart-container {
+  /* Beri tinggi minimal agar grafik terlihat jelas */
+  min-height: 120px; 
+  flex-grow: 1;
+}
+
+#card-arah-angin .card-header .latest-value {
+    font-size: 1.3rem; /* Sesuaikan ukuran teks jika perlu */
+    font-weight: 600;
 }

@@ -1,6 +1,5 @@
 import "./style.css";
 
-// Redirect to login if not authenticated
 if (sessionStorage.getItem('isLoggedIn') !== 'true') {
     window.location.href = '/login.html';
 }
@@ -12,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setupSidebarToggle();
     loadHistoryPage();
 
-    // Logout functionality
     const logoutButton = document.getElementById("logoutButton");
     if (logoutButton) {
         logoutButton.addEventListener('click', () => {

@@ -50,12 +50,12 @@
       .btn-history {
         background-color: var(--accent-blue);
       }
-       .btn-start {
+      .btn-start {
         display: flex;
         justify-content: center;
         align-items: center;
       }
-      
+
       .loader {
         width: 20px;
         height: 20px;
@@ -121,7 +121,7 @@
         </form>
       </div>
     </div>
-<script>
+    <script>
       document.addEventListener("DOMContentLoaded", () => {
         if (sessionStorage.getItem("isLoggedIn") !== "true") {
           window.location.href = "/login.html";
@@ -129,11 +129,14 @@
         }
 
         const modal = document.getElementById("projectModal");
-        const startSessionButton = document.getElementById("startSessionButton");
+        const startSessionButton =
+          document.getElementById("startSessionButton");
         const closeModalButton = document.getElementById("closeModalButton");
         const projectForm = document.getElementById("projectForm");
         const projectTypeSelect = document.getElementById("projectType");
-        const riverLengthContainer = document.getElementById("riverLengthContainer");
+        const riverLengthContainer = document.getElementById(
+          "riverLengthContainer"
+        );
 
         startSessionButton.addEventListener("click", () => {
           modal.style.display = "block";
@@ -158,14 +161,14 @@
           }
         });
 
-        // --- PERUBAHAN DIMULAI DI SINI ---
         projectForm.addEventListener("submit", async (event) => {
           event.preventDefault();
-          
-          const submitButton = projectForm.querySelector('button[type="submit"]');
+
+          const submitButton = projectForm.querySelector(
+            'button[type="submit"]'
+          );
           const originalButtonText = submitButton.innerHTML;
 
-          // Tampilkan loading
           submitButton.disabled = true;
           submitButton.innerHTML = `<span class="loader"></span><span>Menyimpan...</span>`;
 
@@ -176,10 +179,9 @@
             projectType: document.getElementById("projectType").value,
             riverLength: document.getElementById("riverlength").value,
           };
-          
+
           const success = await startNewSession(sessionData);
 
-          // Jika gagal, kembalikan tombol ke keadaan semula
           if (!success) {
             submitButton.disabled = false;
             submitButton.innerHTML = originalButtonText;
@@ -199,16 +201,15 @@
             alert(result.message);
             if (result.status === "success") {
               window.location.href = "/index.html";
-              return true; // Beri status berhasil
+              return true;
             }
-            return false; // Beri status gagal
+            return false;
           } catch (error) {
             alert("Gagal memulai sesi baru. Silakan coba lagi.");
             console.error("Gagal melakukan aksi 'start_session':", error);
-            return false; // Beri status gagal
+            return false;
           }
         }
-        // --- PERUBAHAN SELESAI DI SINI ---
       });
     </script>
   </body>
