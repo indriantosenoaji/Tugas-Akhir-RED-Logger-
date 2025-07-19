@@ -3,6 +3,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import * as echarts from "echarts";
 
+// Redirect if not logged in
 if (sessionStorage.getItem('isLoggedIn') !== 'true' && !window.location.pathname.includes('login.html')) {
     window.location.href = '/login.html';
 }
@@ -14,353 +15,106 @@ let map;
 let marker;
 const charts = {};
 let windArrow, windDirectionText;
-let currentProjectType = 'semua';
 
 document.addEventListener("DOMContentLoaded", () => {
-    // --- KUNCI PERBAIKAN ---
-    // Cek apakah kita berada di halaman dashboard utama dengan mencari elemen unik.
+    // Check if we are on the dashboard page
     const dashboardPage = document.getElementById('page-dashboard');
-
-    // Hanya jalankan fungsi-fungsi spesifik dashboard JIKA elemennya ada.
     if (dashboardPage) {
-        initializeMap();
-        initializeCharts();
-        updateLiveTime();
-        
-        // Panggil pertama kali, lalu set interval hanya di halaman ini.
-        fetchAndUpdateDashboard();
-        setInterval(fetchAndUpdateDashboard, 1000);
-        setInterval(updateLiveTime, 1000);
+        initializeDashboard();
     }
-
-    // Fungsi ini aman untuk dijalankan di semua halaman karena elemennya ada di layout utama.
-    setupEventListeners();
-    setupNavigation(); // Moved this after setupEventListeners
+    
+    // These are safe to run globally as they are part of the main layout
     setupSidebarToggle();
-
-    // Load history page data initially (this was missing)
-    loadHistoryPage();
+    setupEventListeners();
 });
+
+function initializeDashboard() {
+    initializeMap();
+    initializeCharts();
+    updateLiveTime();
+    
+    fetchAndUpdateDashboard();
+    setInterval(fetchAndUpdateDashboard, 1000);
+    setInterval(updateLiveTime, 1000);
+}
 
 function setupSidebarToggle() {
   const appLayout = document.getElementById("appLayout");
   const toggleButton = document.getElementById("sidebarToggle");
-  const toggleButtonHistory = document.getElementById("sidebarToggleHistory");
 
-  const overlay = document.createElement("div");
-  overlay.className = "sidebar-overlay";
-  overlay.addEventListener("click", closeSidebar);
-  document.body.appendChild(overlay);
+  if (!toggleButton) return;
 
-  if (!toggleButton || !toggleButtonHistory) {
-    console.error("Sidebar toggle button tidak ditemukan!");
-    return;
-  }
-
-  // --- KODE YANG DIMODIFIKASI ---
-  // Atur kondisi awal sidebar berdasarkan lebar layar
   if (window.innerWidth > 1024) {
-    // Untuk desktop, buat sidebar tertutup (collapsed) secara default
     appLayout.classList.add("sidebar-collapsed");
   }
-  // Untuk mobile (<= 1024px), sidebar sudah tertutup secara default oleh CSS (off-canvas)
 
-  const handleToggle = () => {
+  toggleButton.addEventListener("click", () => {
     if (window.innerWidth <= 1024) {
-      // Toggle untuk tampilan mobile (memunculkan dari samping)
       appLayout.classList.toggle("sidebar-open");
     } else {
-      // Toggle untuk tampilan desktop (memperkecil/memperluas)
       appLayout.classList.toggle("sidebar-collapsed");
     }
-
-    // Memberi waktu untuk transisi selesai sebelum mengubah ukuran grafik
+    // Resize charts after transition
     setTimeout(() => {
-      Object.values(charts).forEach((chart) => {
-        if (chart && chart.resize) {
-          chart.resize();
-        }
-      });
-    }, 350); // Durasi transisi 0.3s + sedikit buffer
-  };
-
-  toggleButton.addEventListener("click", handleToggle);
-  toggleButtonHistory.addEventListener("click", handleToggle);
-
-  function closeSidebar() {
-    if (window.innerWidth <= 1024) {
-      appLayout.classList.remove("sidebar-open");
-    }
-  }
-
-  const navLinks = document.querySelectorAll(".nav-link");
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      if (window.innerWidth <= 1024) {
-        setTimeout(closeSidebar, 100);
-      }
-    });
+      Object.values(charts).forEach(chart => chart && chart.resize());
+    }, 350);
   });
-
+  
   window.addEventListener("resize", () => {
     if (window.innerWidth > 1024) {
-      appLayout.classList.remove("sidebar-open");
+        appLayout.classList.remove("sidebar-open");
     } else {
-      // Hapus class 'sidebar-collapsed' jika layar diperkecil ke ukuran mobile
-      appLayout.classList.remove("sidebar-collapsed");
+        appLayout.classList.remove("sidebar-collapsed");
     }
-
-    // Sesuaikan ukuran grafik setelah mengubah ukuran jendela
-    setTimeout(() => {
-      Object.values(charts).forEach((chart) => {
-        if (chart && chart.resize) {
-          chart.resize();
-        }
-      });
-    }, 100);
+    Object.values(charts).forEach(chart => chart && chart.resize());
   });
-}
-
-
-function setupNavigation() {
-  const navLinks = document.querySelectorAll(".nav-link");
-  const pages = document.querySelectorAll(".page");
-
-  navLinks.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const targetPageId = link.dataset.page;
-
-      // Hide all pages
-      pages.forEach((page) => page.classList.add("page-hidden"));
-      
-      // Show target page
-      const targetPage = document.getElementById(`page-${targetPageId}`);
-      if (targetPage) {
-        targetPage.classList.remove("page-hidden");
-      }
-
-      // Update active navigation
-      navLinks.forEach((l) => l.classList.remove("active"));
-      link.classList.add("active");
-
-      // Special handling for history page - load data when first accessed
-      if (targetPageId === 'history') {
-        loadHistoryPage();
-      }
-    });
-  });
-
-  // Handle direct navigation from welcome page with hash
-  if (window.location.hash === '#history') {
-    const historyLink = document.querySelector('.nav-link[data-page="history"]');
-    const dashboardLink = document.querySelector('.nav-link[data-page="dashboard"]');
-    const historyPage = document.getElementById('page-history');
-    const dashboardPage = document.getElementById('page-dashboard');
-
-    if (historyLink && dashboardLink && historyPage && dashboardPage) {
-      // Hide dashboard, show history
-      dashboardPage.classList.add('page-hidden');
-      historyPage.classList.remove('page-hidden');
-      
-      // Update navigation active state
-      dashboardLink.classList.remove('active');
-      historyLink.classList.add('active');
-      
-      // Load history data
-      loadHistoryPage();
-    }
-  }
-}
-
-
-async function loadHistoryPage() {
-  const sessionListEl = document.getElementById("sessionList");
-  try {
-  const response = await fetch(
-    `${MASTER_WEB_APP_URL}?action=get_all_sessions`
-  );
-  const sessions = await response.json();
-
-  if (sessions.status === "error") throw new Error(sessions.message);
-
-  sessionListEl.innerHTML = "";
-  sessions.forEach((session) => {
-    const li = document.createElement("li");
-    li.className = "session-list-item";
-    li.dataset.sessionId = session.SesiID;
-    li.innerHTML = `
-    <h4>${session.NamaProyek} (${session.SesiID})</h4>
-    <p>${session.LokasiTeks}</p>
-    <p><small>${new Date(session.WaktuMulai).toLocaleString(
-      "id-ID"
-    )}</small></p>
-    `;
-    li.addEventListener("click", () => {
-    loadSessionDetails(session.SesiID, session.NamaProyek);
-    document
-      .querySelectorAll(".session-list-item")
-      .forEach((item) => item.classList.remove("active"));
-    li.classList.add("active");
-    });
-    sessionListEl.appendChild(li);
-  });
-  } catch (error) {
-  sessionListEl.innerHTML = `<li class="loading-placeholder error">Gagal memuat sesi.</li>`;
-  console.error("Error loading sessions:", error);
-  }
-}
-
-async function loadSessionDetails(sessionId, projectName) {
-  const detailTitleEl = document.getElementById("sessionDetailTitle");
-  const detailContentEl = document.getElementById("sessionDetailContent");
-
-  detailTitleEl.innerText = `Detail Sesi: ${projectName} (${sessionId})`;
-  detailContentEl.innerHTML = `<p>Memuat data...</p>`;
-
-  try {
-    const response = await fetch(
-      `${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`
-    );
-    const details = await response.json();
-
-    if (details.status === "error") throw new Error(details.message);
-    if (details.length === 0) {
-      detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
-      return;
-    }
-
-    // --- PERBAIKAN: Tambahkan kolom baru di header tabel ---
-    let tableHTML = `
-      <div style="overflow-x: auto;"> <table>
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Iradiasi</th>
-            <th>Suhu</th>
-            <th>Kelembapan</th>
-            <th>Kecep. Angin</th>
-            <th>Arah Angin</th>
-            <th>Kecep. Air</th>
-            <th>Kedal. Air</th>
-            <th>Lokasi Surya/Angin</th>
-            <th>Lokasi Air</th>
-          </tr>
-        </thead>
-        <tbody>
-    `;
-
-    const formatValueWithUnit = (value, unit) => {
-        return (value !== null && value !== undefined && value !== '') ? `${value} ${unit}` : "--";
-    };
-
-    details.forEach((row) => {
-      // --- PERBAIKAN: Isi data ke dalam kolom-kolom baru ---
-      tableHTML += `
-        <tr>
-          <td>${new Date(row.Waktu).toLocaleTimeString("id-ID")}</td>
-          <td>${formatValueWithUnit(row.IradiasiWm2, 'W/m²')}</td>
-          <td>${formatValueWithUnit(row.SuhuC, '°C')}</td>
-          <td>${formatValueWithUnit(row.Kelembapan, '%')}</td>
-          <td>${formatValueWithUnit(row.Kecepatananginms, 'm/s')}</td>
-          <td>${row.Arahangin || '--'}</td>
-          <td>${formatValueWithUnit(row.KecepatanAirms, 'm/s')}</td>
-          <td>${formatValueWithUnit(row.KedalamanAircm, 'cm')}</td>
-          <td>${row.LokasiSuryaAngin || '--'}</td>
-          <td>${row.LokasiAir || '--'}</td>
-        </tr>
-      `;
-    });
-
-    tableHTML += `</tbody></table></div>`;
-    detailContentEl.innerHTML = tableHTML;
-
-  } catch (error) {
-    detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
-    console.error(`Error loading details for session ${sessionId}:`, error);
-  }
 }
 
 function initializeMap() {
-  windArrow = document.getElementById("windArrow");
-  windDirectionText = document.getElementById("windDirectionText");
-  
-  // Tambahkan 'attributionControl: false' untuk menghilangkan atribusi default
-  map = L.map("map", { 
-      zoomControl: false, 
-      attributionControl: false 
-  }).setView([-5.3971, 105.2667], 15);
-
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    {
-      // Kita tidak perlu lagi mendefinisikan atribusi di sini
-      maxZoom: 20,
-    }
-  ).addTo(map);
-  marker = L.marker([-5.3971, 105.2667]).addTo(map);
+    windArrow = document.getElementById("windArrow");
+    windDirectionText = document.getElementById("windDirectionText");
+    map = L.map("map", { zoomControl: false, attributionControl: false }).setView([-5.3971, 105.2667], 15);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 20 }).addTo(map);
+    marker = L.marker([-5.3971, 105.2667]).addTo(map);
 }
 
 function updateLiveTime() {
     const timeDisplay = document.getElementById('time-display');
-    if (!timeDisplay) return; // Hentikan jika elemen tidak ditemukan
-
+    if (!timeDisplay) return;
     const now = new Date();
-    const options = {
-        weekday: 'long', 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: false
-    };
-
-    // Format waktu ke dalam Bahasa Indonesia
-    const formattedTime = now.toLocaleString('id-ID', options).replace(/\./g, ':');
-
-    timeDisplay.textContent = formattedTime;
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    timeDisplay.textContent = now.toLocaleString('id-ID', options).replace(/\./g, ':');
 }
 
 function initializeCharts() {
-  const chartIds = [
-  "iradiasiChart",
-  "suhuChart",
-  "kelembapanChart",
-  "anginChart",
-  "kecepatanAirChart",
-  "kedalamanAirChart",
-  ];
-  chartIds.forEach((id) => {
-  const chartDom = document.getElementById(id);
-  if(chartDom) {
-    charts[id] = echarts.init(chartDom, "dark");
-    window.addEventListener("resize", () => {
-      Object.values(charts).forEach((chart) => chart.resize());
+    const chartIds = ["iradiasiChart", "suhuChart", "kelembapanChart", "anginChart", "kecepatanAirChart", "kedalamanAirChart"];
+    chartIds.forEach(id => {
+        const chartDom = document.getElementById(id);
+        if (chartDom) {
+            charts[id] = echarts.init(chartDom, "dark");
+        }
     });
-  }
-  });
+    window.addEventListener("resize", () => {
+        Object.values(charts).forEach(chart => chart.resize());
+    });
 }
 
 async function fetchAndUpdateDashboard() {
-  try {
-  const response = await fetch(
-    `${MASTER_WEB_APP_URL}?action=get_last_session_data`
-  );
-  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-  const data = await response.json();
-  if (data.status === "error") throw new Error(data.message);
-  currentProjectType = data.sessionInfo.ProjectType || 'semua';
-  updateUI(data);
-  } catch (error) {
-  console.error("Gagal mengambil data sesi terakhir:", error);
-  }
+    try {
+        const response = await fetch(`${MASTER_WEB_APP_URL}?action=get_last_session_data`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        if (data.status === "error") throw new Error(data.message);
+        updateUI(data);
+    } catch (error) {
+        console.error("Gagal mengambil data sesi terakhir:", error);
+    }
 }
 
 function updateUI(data) {
-  const { sessionInfo, timeSeriesData } = data;
+    // This function remains the same
+    const { sessionInfo, timeSeriesData } = data;
   const projectType = sessionInfo?.ProjectType || '';
 
   // Penjaga ini tetap penting sebagai lapisan keamanan kedua.
@@ -473,21 +227,20 @@ function updateUI(data) {
 }
 
 function updateValue(id, value) {
-  const element = document.querySelector(`[data-value-id="${id}"]`);
-  if (element && element.innerText !== value) {
-  element.innerText = value;
-  const parent = element.closest(".latest-value");
-  if (parent) {
-    parent.classList.add("updated");
-    setTimeout(() => {
-    parent.classList.remove("updated");
-    }, 500);
-  }
-  }
+    const element = document.querySelector(`[data-value-id="${id}"]`);
+    if (element && element.innerText !== value) {
+        element.innerText = value;
+        const parent = element.closest(".latest-value");
+        if (parent) {
+            parent.classList.add("updated");
+            setTimeout(() => parent.classList.remove("updated"), 500);
+        }
+    }
 }
 
 function updateWindIndicator(directionText) {
-  let rotation = 0;
+    // This function remains the same
+    let rotation = 0;
   if (directionText) {
     switch (directionText) {
     case "Utara": rotation = 0; break;
@@ -507,28 +260,29 @@ function updateWindIndicator(directionText) {
 }
 
 function setupEventListeners() {
-  const logoutButton = document.getElementById("logoutButton");
-  if (logoutButton) {
-      logoutButton.addEventListener('click', () => {
-          sessionStorage.removeItem('isLoggedIn');
-          window.location.href = '/login.html';
-      });
-  }
+    // This function now only handles dashboard controls
+    const logoutButton = document.getElementById("logoutButton");
+    if (logoutButton) {
+        logoutButton.addEventListener('click', () => {
+            sessionStorage.removeItem('isLoggedIn');
+            window.location.href = '/login.html';
+        });
+    }
 
-  document.getElementById("finishButton")?.addEventListener("click", () => handleControlClick("finish_session"));
-  
-  const sidebarDummyButton = document.getElementById("sidebarDummyButton");
-  if (sidebarDummyButton) {
-      sidebarDummyButton.addEventListener("click", (e) => {
-          e.preventDefault();
-          handleControlClick("send_dummy_data");
-      });
-  }
+    document.getElementById("finishButton")?.addEventListener("click", () => handleControlClick("finish_session"));
+    
+    const sidebarDummyButton = document.getElementById("sidebarDummyButton");
+    if (sidebarDummyButton) {
+        sidebarDummyButton.addEventListener("click", (e) => {
+            e.preventDefault();
+            handleControlClick("send_dummy_data");
+        });
+    }
 }
 
-
-async function handleControlClick(action, data = {}) {
-  const url = `${MASTER_WEB_APP_URL}`;
+async function handleControlClick(action) {
+    // This function remains the same
+    const url = `${MASTER_WEB_APP_URL}`;
   const body = new URLSearchParams({ action });
   if (action === "start_session") {
   Object.keys(data).forEach((key) => body.append(key, data[key]));

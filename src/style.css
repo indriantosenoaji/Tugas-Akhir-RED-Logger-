@@ -239,13 +239,17 @@ body {
 }
 .modal-content {
   background-color: var(--bg-secondary);
-  margin: 8% auto;
+  margin: 6% auto;
   padding: 2rem;
   border: 1px solid var(--border-color);
   width: 90%;
   max-width: 500px;
   border-radius: 12px;
   position: relative;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  -ms-border-radius: 12px;
+  -o-border-radius: 12px;
 }
 .close-button {
   color: var(--text-secondary);
@@ -1289,4 +1293,50 @@ body {
   }
 }
 
+/* ===== PERBAIKAN TINGGI LAYOUT HALAMAN HISTORI ===== */
 
+/* 1. Jadikan .page sebagai flex container utama */
+#page-history {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 2. Pastikan header tidak membesar */
+#page-history .app-header {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* 3. Buat .history-layout mengisi sisa ruang (KUNCI UTAMA) */
+.history-layout {
+  flex-grow: 1; /* Membuat elemen ini memanjang mengisi sisa ruang */
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 1.5rem;
+  overflow: hidden; /* Mencegah konten meluber */
+  min-height: 0; /* Perbaikan untuk beberapa kasus di flexbox */
+}
+
+/* 4. Pastikan kedua kartu di dalamnya juga ikut memanjang */
+.history-layout .session-list-container,
+.history-layout .session-detail-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 5. Biarkan area list (yang bisa di-scroll) memanjang di dalam kartu */
+.session-list-container .session-list {
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.session-list-container{
+  overflow-y: auto; /* Tambahkan scroll jika konten lebih tinggi dari kontainer */
+  min-height: 600px; /* Pastikan ada tinggi minimum */
+
+}
