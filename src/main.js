@@ -25,29 +25,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (dashboardPage) {
         initializeMap();
         initializeCharts();
-        loadHistoryPage();
         updateLiveTime();
         
         // Panggil pertama kali, lalu set interval hanya di halaman ini.
         fetchAndUpdateDashboard();
         setInterval(fetchAndUpdateDashboard, 1000);
         setInterval(updateLiveTime, 1000);
-
-        // Cek jika ada navigasi ke tab histori.
-        const targetPage = sessionStorage.getItem('targetPage');
-        if (targetPage === 'history') {
-            dashboardPage.classList.add('page-hidden');
-            document.getElementById('page-history').classList.remove('page-hidden');
-            document.querySelector('.nav-link[data-page="dashboard"]').classList.remove('active');
-            document.querySelector('.nav-link[data-page="history"]').classList.add('active');
-            sessionStorage.removeItem('targetPage');
-        }
     }
 
     // Fungsi ini aman untuk dijalankan di semua halaman karena elemennya ada di layout utama.
     setupEventListeners();
-    setupNavigation();
+    setupNavigation(); // Moved this after setupEventListeners
     setupSidebarToggle();
+
+    // Load history page data initially (this was missing)
+    loadHistoryPage();
 });
 
 function setupSidebarToggle() {
@@ -61,84 +53,126 @@ function setupSidebarToggle() {
   document.body.appendChild(overlay);
 
   if (!toggleButton || !toggleButtonHistory) {
-  console.error("Sidebar toggle button tidak ditemukan!");
-  return;
+    console.error("Sidebar toggle button tidak ditemukan!");
+    return;
   }
 
+  // --- KODE YANG DIMODIFIKASI ---
+  // Atur kondisi awal sidebar berdasarkan lebar layar
   if (window.innerWidth > 1024) {
-  appLayout.classList.add("sidebar-collapsed");
+    // Untuk desktop, buat sidebar tertutup (collapsed) secara default
+    appLayout.classList.add("sidebar-collapsed");
   }
+  // Untuk mobile (<= 1024px), sidebar sudah tertutup secara default oleh CSS (off-canvas)
 
   const handleToggle = () => {
-  if (window.innerWidth <= 1024) {
-    appLayout.classList.toggle("sidebar-open");
-  } else {
-    appLayout.classList.toggle("sidebar-collapsed");
-  }
-
-  setTimeout(() => {
-    Object.values(charts).forEach((chart) => {
-    if (chart && chart.resize) {
-      chart.resize();
+    if (window.innerWidth <= 1024) {
+      // Toggle untuk tampilan mobile (memunculkan dari samping)
+      appLayout.classList.toggle("sidebar-open");
+    } else {
+      // Toggle untuk tampilan desktop (memperkecil/memperluas)
+      appLayout.classList.toggle("sidebar-collapsed");
     }
-    });
-  }, 350);
+
+    // Memberi waktu untuk transisi selesai sebelum mengubah ukuran grafik
+    setTimeout(() => {
+      Object.values(charts).forEach((chart) => {
+        if (chart && chart.resize) {
+          chart.resize();
+        }
+      });
+    }, 350); // Durasi transisi 0.3s + sedikit buffer
   };
 
   toggleButton.addEventListener("click", handleToggle);
   toggleButtonHistory.addEventListener("click", handleToggle);
 
   function closeSidebar() {
-  if (window.innerWidth <= 1024) {
-    appLayout.classList.remove("sidebar-open");
-  }
+    if (window.innerWidth <= 1024) {
+      appLayout.classList.remove("sidebar-open");
+    }
   }
 
   const navLinks = document.querySelectorAll(".nav-link");
   navLinks.forEach((link) => {
-  link.addEventListener("click", () => {
-    if (window.innerWidth <= 1024) {
-    setTimeout(closeSidebar, 100);
-    }
-  });
+    link.addEventListener("click", () => {
+      if (window.innerWidth <= 1024) {
+        setTimeout(closeSidebar, 100);
+      }
+    });
   });
 
   window.addEventListener("resize", () => {
-  if (window.innerWidth > 1024) {
-    appLayout.classList.remove("sidebar-open");
-  } else {
-    appLayout.classList.remove("sidebar-collapsed");
-  }
-
-  setTimeout(() => {
-    Object.values(charts).forEach((chart) => {
-    if (chart && chart.resize) {
-      chart.resize();
+    if (window.innerWidth > 1024) {
+      appLayout.classList.remove("sidebar-open");
+    } else {
+      // Hapus class 'sidebar-collapsed' jika layar diperkecil ke ukuran mobile
+      appLayout.classList.remove("sidebar-collapsed");
     }
-    });
-  }, 100);
+
+    // Sesuaikan ukuran grafik setelah mengubah ukuran jendela
+    setTimeout(() => {
+      Object.values(charts).forEach((chart) => {
+        if (chart && chart.resize) {
+          chart.resize();
+        }
+      });
+    }, 100);
   });
 }
+
 
 function setupNavigation() {
   const navLinks = document.querySelectorAll(".nav-link");
   const pages = document.querySelectorAll(".page");
 
   navLinks.forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    const targetPageId = link.dataset.page;
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const targetPageId = link.dataset.page;
 
-    pages.forEach((page) => page.classList.add("page-hidden"));
-    document
-    .getElementById(`page-${targetPageId}`)
-    .classList.remove("page-hidden");
+      // Hide all pages
+      pages.forEach((page) => page.classList.add("page-hidden"));
+      
+      // Show target page
+      const targetPage = document.getElementById(`page-${targetPageId}`);
+      if (targetPage) {
+        targetPage.classList.remove("page-hidden");
+      }
 
-    navLinks.forEach((l) => l.classList.remove("active"));
-    link.classList.add("active");
+      // Update active navigation
+      navLinks.forEach((l) => l.classList.remove("active"));
+      link.classList.add("active");
+
+      // Special handling for history page - load data when first accessed
+      if (targetPageId === 'history') {
+        loadHistoryPage();
+      }
+    });
   });
-  });
+
+  // Handle direct navigation from welcome page with hash
+  if (window.location.hash === '#history') {
+    const historyLink = document.querySelector('.nav-link[data-page="history"]');
+    const dashboardLink = document.querySelector('.nav-link[data-page="dashboard"]');
+    const historyPage = document.getElementById('page-history');
+    const dashboardPage = document.getElementById('page-dashboard');
+
+    if (historyLink && dashboardLink && historyPage && dashboardPage) {
+      // Hide dashboard, show history
+      dashboardPage.classList.add('page-hidden');
+      historyPage.classList.remove('page-hidden');
+      
+      // Update navigation active state
+      dashboardLink.classList.remove('active');
+      historyLink.classList.add('active');
+      
+      // Load history data
+      loadHistoryPage();
+    }
+  }
 }
+
 
 async function loadHistoryPage() {
   const sessionListEl = document.getElementById("sessionList");
