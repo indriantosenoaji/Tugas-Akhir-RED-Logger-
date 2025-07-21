@@ -14,11 +14,22 @@
     />
   </head>
   <body>
+    <div class="background-animation">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
     <div class="login-container">
       <div class="login-box">
         <div class="login-header">
-          <h2>REDLogger</h2>
-          <p>Silakan login untuk melanjutkan</p>
+          <div class="logo-container">
+            <img
+              src="/public/redlogger-logo.png"
+              alt="REDLogger Logo"
+              class="login-logo"
+            />
+          </div>
+          <p>User Login</p>
         </div>
         <form id="loginForm">
           <div class="input-group">
@@ -27,6 +38,7 @@
               type="email"
               id="email"
               name="email"
+              placeholder="Masukkan email Anda"
               required
               autocomplete="email"
             />
@@ -37,12 +49,15 @@
               type="password"
               id="password"
               name="password"
+              placeholder="Masukkan password Anda"
               required
               autocomplete="current-password"
             />
           </div>
           <p id="errorMessage" class="error-message"></p>
-          <button type="submit" class="btn-login">Login</button>
+          <button type="submit" class="btn-login">
+            <span>Login</span>
+          </button>
         </form>
       </div>
     </div>
