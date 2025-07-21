@@ -26,6 +26,7 @@ const MASTER_WEB_APP_URL =
 let map;
 let marker;
 const charts = {};
+let windArrow, windDirectionText;
 
 document.addEventListener("DOMContentLoaded", () => {
   const dashboardPage = document.getElementById("page-dashboard");
