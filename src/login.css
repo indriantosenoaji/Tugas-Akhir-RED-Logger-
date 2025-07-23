@@ -22,7 +22,7 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   display: flex;
   justify-content: center;
@@ -100,8 +100,8 @@ body {
 
 .login-container {
   width: 100%;
-  max-width: 420px;
-  padding: 1.5rem;
+  max-width: 380px;
+  padding: 1rem;
   position: relative;
   z-index: 10;
 }
@@ -126,7 +126,7 @@ body {
   backdrop-filter: blur(20px);
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  padding: 3rem 2.5rem;
+  padding: 2rem 2rem;
   box-shadow: var(--shadow-heavy);
   position: relative;
   overflow: hidden;
@@ -157,11 +157,11 @@ body {
 
 .login-header {
   text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .logo-container {
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.25rem;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -180,12 +180,12 @@ body {
 }
 
 .login-logo {
-  width: 190px;
-  height: 190px;
+  width: 120px;
+  height: 120px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
   transition: transform 0.3s ease, filter 0.3s ease;
-  -webkit-filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
+  -webkit-filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
 }
 
 .login-logo:hover {
@@ -193,13 +193,33 @@ body {
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
 }
 
-.login-header p {
+.login-header h2 {
   color: var(--text-primary);
-  font-size: 1.4rem;
-  margin: 0;
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  animation: titleAppear 0.8s ease-out 0.3s both;
+}
 
+@keyframes titleAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-header p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
   animation: subtitleAppear 0.8s ease-out 0.4s both;
 }
 
@@ -215,7 +235,7 @@ body {
 }
 
 .input-group {
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   position: relative;
   animation: slideInRight 0.6s ease-out both;
 }
@@ -242,7 +262,7 @@ body {
 .input-group label {
   display: block;
   margin-bottom: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-primary);
   font-size: 0.875rem;
   letter-spacing: 0.025em;
@@ -250,12 +270,12 @@ body {
 
 .input-group input {
   width: 100%;
-  padding: 1rem 1.25rem;
+  padding: 0.875rem 1rem;
   border: 1.5px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.02);
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 400;
   transition: all 0.3s ease;
   outline: none;
@@ -279,14 +299,14 @@ body {
 
 .error-message {
   color: var(--accent-red);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   text-align: center;
-  min-height: 1.25rem;
-  margin-bottom: 1.5rem;
-  padding: 0.5rem;
+  min-height: 1rem;
+  margin-bottom: 1.25rem;
+  padding: 0.4rem;
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 8px;
+  border-radius: 6px;
   font-weight: 500;
   transition: all 0.3s ease;
   opacity: 0;
@@ -300,13 +320,13 @@ body {
 
 .btn-login {
   width: 100%;
-  padding: 1rem 1.5rem;
+  padding: 0.875rem 1.25rem;
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--gradient-accent);
   color: white;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: var(--shadow-medium);
@@ -399,25 +419,74 @@ body {
 /* Responsive Design */
 @media (max-width: 480px) {
   .login-container {
-    padding: 1rem;
+    padding: 0.75rem;
     max-width: 100%;
   }
 
   .login-box {
-    padding: 2rem 1.5rem;
+    padding: 1.5rem 1.25rem;
     border-radius: 16px;
   }
 
   .login-logo {
-    width: 140px;
-    height: 140px;
+    width: 90px;
+    height: 90px;
+  }
+
+  .login-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .login-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .login-header p {
+    font-size: 0.8rem;
+  }
+
+  .input-group {
+    margin-bottom: 1.25rem;
   }
 
   .input-group input {
-    padding: 0.875rem 1rem;
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9rem;
   }
 
   .btn-login {
-    padding: 0.875rem 1.25rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .error-message {
+    font-size: 0.75rem;
+    padding: 0.35rem;
+    margin-bottom: 1rem;
+  }
+}
+
+/* Medium screens */
+@media (max-width: 768px) and (min-width: 481px) {
+  .login-container {
+    max-width: 360px;
+    padding: 0.875rem;
+  }
+
+  .login-box {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .login-logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .login-header h2 {
+    font-size: 1.35rem;
+  }
+
+  .login-header p {
+    font-size: 0.85rem;
   }
 }
