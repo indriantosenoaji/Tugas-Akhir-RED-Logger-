@@ -8,7 +8,6 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         login: resolve(__dirname, 'login.html'),
         welcome: resolve(__dirname, 'welcome.html'),
-        // TAMBAHKAN BARIS INI
         history: resolve(__dirname, 'history.html'), 
       },
     },
