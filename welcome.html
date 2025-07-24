@@ -113,9 +113,9 @@
             <option value="semua">Pengukuran Air, Surya dan Angin</option>
           </select>
 
-          <div id="riverLengthContainer" style="display: none">
-            <label for="riverlength">Panjang Sungai (m):</label>
-            <input type="text" id="riverlength" name="riverlength" />
+          <div id="lebarSungaiContainer" style="display: none">
+            <label for="lebarSungaiSegment">Lebar Sungai/Segment (m):</label>
+            <input type="text" id="lebarSungaiSegment" name="lebarSungaiSegment" />
           </div>
 
           <button type="submit" class="btn-start">Mulai & Simpan Sesi</button>
@@ -135,8 +135,8 @@
         const closeModalButton = document.getElementById("closeModalButton");
         const projectForm = document.getElementById("projectForm");
         const projectTypeSelect = document.getElementById("projectType");
-        const riverLengthContainer = document.getElementById(
-          "riverLengthContainer"
+        const lebarSungaiContainer = document.getElementById(
+          "lebarSungaiContainer"
         );
 
         startSessionButton.addEventListener("click", () => {
@@ -156,9 +156,9 @@
         projectTypeSelect.addEventListener("change", () => {
           const selected = projectTypeSelect.value;
           if (selected === "air" || selected === "semua") {
-            riverLengthContainer.style.display = "block";
+            lebarSungaiContainer.style.display = "block";
           } else {
-            riverLengthContainer.style.display = "none";
+            lebarSungaiContainer.style.display = "none";
           }
         });
 
@@ -178,7 +178,7 @@
             userName: document.getElementById("userName").value,
             location: document.getElementById("location").value,
             projectType: document.getElementById("projectType").value,
-            riverLength: document.getElementById("riverlength").value,
+            lebarSungaiSegment: document.getElementById("lebarSungaiSegment").value,
           };
 
           const success = await startNewSession(sessionData);

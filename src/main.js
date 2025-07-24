@@ -180,13 +180,13 @@ function updateUI(data) {
         projectType.includes("air") || projectType === "semua"
       );
 
-    const panjangSungaiCard = document.getElementById("card-panjang-sungai");
+    const lebarSungaiCard = document.getElementById("card-lebar-sungai");
     if (projectType.includes("air") || projectType === "semua") {
-      panjangSungaiCard.style.display = "flex";
-      document.querySelector('[data-value-id="panjangSungai"]').textContent =
-        sessionInfo.Panjang_Sungai || "0";
+      lebarSungaiCard.style.display = "flex";
+      document.querySelector('[data-value-id="lebarSungaiSegment"]').textContent =
+        sessionInfo.LebarSungaiSegment  || "0";
     } else {
-      panjangSungaiCard.style.display = "none";
+      lebarSungaiCard.style.display = "none";
     }
   }
 
