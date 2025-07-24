@@ -88,7 +88,7 @@ def send_data_to_spreadsheet(jumlah_data=50):
         # Jeda 10 detik sebelum mengirim set data berikutnya
         if i < jumlah_data - 1:
             print(f"⏳ Menunggu 10 detik...")
-            time.sleep(10)
+            time.sleep(3)
 
     print("\n🎉 Selesai! Semua data dummy telah dikirim.")
 

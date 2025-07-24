@@ -23,6 +23,7 @@ if (
 const MASTER_WEB_APP_URL =
   "https://script.google.com/macros/s/AKfycbybL0ewK2EkJrO9_pZv9t_PlxkZ0ZIB0WPwc3xt9t082C80WxRqgsYWRThtLc_vv5w/exec";
 
+  
 let map;
 let marker;
 const charts = {};
