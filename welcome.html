@@ -6,25 +6,44 @@
     <title>Selamat Datang - REDLogger</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      html,
       body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-primary);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+        height: auto !important;
+        min-height: 100vh;
+      }
+      .welcome-section {
         display: flex;
         justify-content: center;
         align-items: center;
         text-align: center;
         height: 100vh;
         background-color: var(--bg-primary);
+        position: relative;
       }
       .welcome-container {
         max-width: 1000px;
         padding: 8rem;
       }
-      h1 {
+      .welcome-section h1 {
         font-size: 3rem;
         color: var(--text-primary);
         margin-bottom: 1rem;
       }
-      p {
+      .welcome-section p {
         color: var(--text-secondary);
         font-size: 1.2rem;
         margin-bottom: 3rem;
@@ -72,24 +91,365 @@
           transform: rotate(360deg);
         }
       }
+
+      .gradient-text {
+        background: -webkit-linear-gradient(#10b981, #34d399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero-section {
+        background: radial-gradient(ellipse at bottom, #064e3b, #052e25);
+      }
+      .about-section {
+        background-color: #111827 !important;
+        color: white !important;
+        min-height: 100vh !important;
+        display: block !important;
+        width: 100% !important;
+        position: relative !important;
+        z-index: 1 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        clear: both !important;
+        overflow: visible !important;
+      }
+      .about-section * {
+        color: inherit !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      .about-section h1,
+      .about-section h2,
+      .about-section h3,
+      .about-section h4 {
+        color: white !important;
+      }
+      .about-section .text-green-400 {
+        color: #34d399 !important;
+      }
+      .about-section .text-gray-300 {
+        color: #d1d5db !important;
+      }
+      .about-section .text-gray-400 {
+        color: #9ca3af !important;
+      }
+      .about-section .text-gray-500 {
+        color: #6b7280 !important;
+      }
+      .about-section .bg-gray-800 {
+        background-color: #1f2937 !important;
+      }
+      .about-section .bg-gray-900 {
+        background-color: #111827 !important;
+      }
     </style>
   </head>
   <body>
-    <div class="welcome-container">
-      <h1>Selamat Datang di REDLogger</h1>
-      <div class="action-buttons">
-        <button id="startSessionButton" class="btn-action btn-start-session">
-          Mulai Pengukuran
-        </button>
-        <a
-          href="/history.html"
-          id="historyButton"
-          class="btn-action btn-history"
-          >Histori Pengukuran</a
-        >
+    <!-- Welcome Section - Full Viewport Height -->
+    <div class="welcome-section">
+      <div class="welcome-container">
+        <h1>Selamat Datang di REDLogger</h1>
+        <div class="action-buttons">
+          <button id="startSessionButton" class="btn-action btn-start-session">
+            Mulai Pengukuran
+          </button>
+          <a
+            href="/history.html"
+            id="historyButton"
+            class="btn-action btn-history"
+            >Histori Pengukuran</a
+          >
+        </div>
       </div>
     </div>
 
+    <!-- About Section -->
+    <div class="about-section">
+      <!-- Header Section -->
+      <header class="hero-section text-center py-20 px-4">
+        <h1
+          class="text-4xl md:text-6xl font-black uppercase tracking-wider mb-4"
+        >
+          Membuka Potensi
+        </h1>
+        <h2 class="text-4xl md:text-6xl font-black uppercase gradient-text">
+          Energi Masa Depan
+        </h2>
+        <p class="mt-6 max-w-2xl mx-auto text-gray-300 text-lg">
+          RED Logger: Inovasi Presisi untuk Energi Terbarukan Indonesia.
+        </p>
+      </header>
+
+      <!-- Main Content -->
+      <main class="py-16 md:py-24 px-4">
+        <!-- Section: What is RED Logger? -->
+        <section class="max-w-5xl mx-auto mb-20 md:mb-28">
+          <div class="md:flex md:items-center md:space-x-12">
+            <div class="md:w-1/2 mb-8 md:mb-0">
+              <h2 class="text-3xl font-bold mb-4 text-green-400">
+                Apa itu RED Logger?
+              </h2>
+              <p class="text-gray-300 leading-relaxed mb-4">
+                RED Logger bukan sekadar alat pencatat data. Kami adalah solusi
+                teknologi terdepan yang dirancang khusus untuk para peneliti,
+                pengembang, dan visioner di sektor Energi Baru Terbarukan (EBT).
+              </p>
+              <p class="text-gray-300 leading-relaxed">
+                Dengan kemampuan mengukur tiga karakteristik energi
+                utama—<strong class="text-green-400"
+                  >Surya, Angin, dan Air</strong
+                >—secara simultan, RED Logger menjadi instrumen vital untuk
+                studi kelayakan pembangunan Pembangkit Listrik Tenaga Hybrid
+                yang efisien dan andal.
+              </p>
+            </div>
+            <div class="md:w-1/2">
+              <img
+                src="logo.jpeg"
+                alt="[Gambar Logo RED Logger]"
+                class="rounded-lg shadow-2xl mx-auto"
+                style="max-width: 300px"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Our Advantages -->
+        <section class="max-w-6xl mx-auto mb-20 md:mb-28 text-center">
+          <h2 class="text-3xl font-bold mb-12 text-green-400">
+            Fondasi Riset yang Kokoh
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div
+              class="bg-gray-800 p-8 rounded-lg border border-green-800/50 shadow-lg transform hover:scale-105 transition-transform duration-300"
+            >
+              <div class="mb-4">
+                <svg
+                  class="w-12 h-12 mx-auto text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                  ></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Integrasi 3-in-1</h3>
+              <p class="text-gray-400">
+                Satu perangkat andal untuk menangkap data dari Surya, Angin, dan
+                Air. Sempurna untuk analisis pembangkit listrik tenaga hybrid.
+              </p>
+            </div>
+            <!-- Feature 2 -->
+            <div
+              class="bg-gray-800 p-8 rounded-lg border border-green-800/50 shadow-lg transform hover:scale-105 transition-transform duration-300"
+            >
+              <div class="mb-4">
+                <svg
+                  class="w-12 h-12 mx-auto text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  ></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Otomatisasi Cerdas</h3>
+              <p class="text-gray-400">
+                Sistem mengotomatiskan pengumpulan dan penyimpanan data,
+                memastikan tidak ada momen krusial yang terlewatkan.
+              </p>
+            </div>
+            <!-- Feature 3 -->
+            <div
+              class="bg-gray-800 p-8 rounded-lg border border-green-800/50 shadow-lg transform hover:scale-105 transition-transform duration-300"
+            >
+              <div class="mb-4">
+                <svg
+                  class="w-12 h-12 mx-auto text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  ></path>
+                </svg>
+              </div>
+              <h3 class="text-xl font-bold mb-2">Data Tepercaya</h3>
+              <p class="text-gray-400">
+                Dibangun untuk presisi, RED Logger memberikan data yang akurat
+                dan konsisten untuk fondasi studi kelayakan Anda.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Logo Philosophy -->
+        <section
+          class="max-w-5xl mx-auto bg-gray-800 rounded-lg p-8 md:p-12 border border-green-800/50 mb-20 md:mb-28"
+        >
+          <div class="md:flex items-center gap-12">
+            <div class="md:w-1/3 text-center mb-8 md:mb-0 flex-shrink-0">
+              <img
+                src="logo.jpeg"
+                alt="[Gambar Logo RED Logger]"
+                class="rounded-lg shadow-2xl mx-auto w-48 h-48 object-contain"
+              />
+            </div>
+            <div class="md:w-2/3">
+              <h2 class="text-3xl font-bold mb-6 text-green-400">
+                Filosofi di Balik Logo Kami
+              </h2>
+              <ul class="space-y-4 text-gray-300">
+                <li class="flex items-start">
+                  <span class="text-green-400 font-bold mr-3">▶</span>
+                  <div>
+                    <strong>Bentuk Segitiga:</strong> Melambangkan stabilitas,
+                    keseimbangan, dan sinergi dari tiga elemen energi yang
+                    disatukan oleh inovasi teknologi.
+                  </div>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-400 font-bold mr-3">▶</span>
+                  <div>
+                    <strong>Tiga Simbol Energi:</strong> Matahari, Angin, dan
+                    Air direpresentasikan secara unik, menunjukkan fokus utama
+                    alat kami.
+                  </div>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-400 font-bold mr-3">▶</span>
+                  <div>
+                    <strong>Petir di Tengah:</strong> Mewakili energi
+                    listrik—hasil akhir yang menyatukan semua potensi dan tujuan
+                    dari penelitian EBT.
+                  </div>
+                </li>
+                <li class="flex items-start">
+                  <span class="text-green-400 font-bold mr-3">▶</span>
+                  <div>
+                    <strong>Warna Hijau:</strong> Menegaskan komitmen kami pada
+                    solusi yang ramah lingkungan, berkelanjutan, dan selaras
+                    dengan alam.
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section: Team -->
+        <section class="max-w-6xl mx-auto text-center">
+          <h2 class="text-3xl font-bold mb-4 text-green-400">
+            Tim di Balik Inovasi
+          </h2>
+          <p class="text-gray-400 max-w-2xl mx-auto mb-12">
+            Didukung oleh mahasiswa berbakat dan dibimbing oleh para ahli di
+            bidangnya.
+          </p>
+
+          <!-- Student Team -->
+          <h3 class="text-2xl font-bold mb-8 text-white">Tim Mahasiswa</h3>
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-16"
+          >
+            <!-- Team Member 1 -->
+            <div
+              class="bg-gray-800 p-6 rounded-lg border border-gray-700/50 text-center"
+            >
+              <img
+                src="Aji.JPG"
+                alt="[Foto Indrianto Senoaji]"
+                class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-700"
+              />
+              <h4 class="text-xl font-bold text-white">Indrianto Senoaji</h4>
+            </div>
+            <!-- Team Member 2 -->
+            <div
+              class="bg-gray-800 p-6 rounded-lg border border-gray-700/50 text-center"
+            >
+              <img
+                src="Aji.JPG"
+                alt="[Foto Josua Steven L.A]"
+                class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-700"
+              />
+              <h4 class="text-xl font-bold text-white">Josua Steven L.A</h4>
+            </div>
+            <!-- Team Member 3 -->
+            <div
+              class="bg-gray-800 p-6 rounded-lg border border-gray-700/50 text-center"
+            >
+              <img
+                src="Aji.JPG"
+                alt="[Foto Yogi Vergio R Purba]"
+                class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-700"
+              />
+              <h4 class="text-xl font-bold text-white">Yogi Vergio R Purba</h4>
+            </div>
+          </div>
+
+          <!-- Supervisors -->
+          <h3 class="text-2xl font-bold mb-8 text-white">Dosen Pembimbing</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+            <!-- Supervisor 1 -->
+            <div
+              class="bg-gray-800 p-6 rounded-lg border border-gray-700/50 text-center"
+            >
+              <img
+                src="Syam.jpg"
+                alt="[Foto Syamsyarief Baqaruzi, S.T., M.T.]"
+                class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-700"
+              />
+              <h4 class="text-xl font-bold text-white">
+                Syamsyarief Baqaruzi, S.T., M.T.
+              </h4>
+              <p class="text-green-400">Dosen Pembimbing 1</p>
+            </div>
+            <!-- Supervisor 2 -->
+            <div
+              class="bg-gray-800 p-6 rounded-lg border border-gray-700/50 text-center"
+            >
+              <img
+                src="Dean.jpg"
+                alt="[Foto Dean Corio, S.T., M.T.]"
+                class="w-32 h-32 rounded-full mx-auto mb-4 object-cover border-4 border-gray-700"
+              />
+              <h4 class="text-xl font-bold text-white">
+                Dean Corio, S.T., M.T.
+              </h4>
+              <p class="text-green-400">Dosen Pembimbing 2</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer
+        class="bg-gray-900 border-t border-gray-800 py-8 text-center text-gray-500"
+      >
+        <p>&copy; 2025 RED Logger. All Rights Reserved.</p>
+        <p>Mendorong Inovasi Energi Indonesia.</p>
+      </footer>
+    </div>
+
+    <!-- Modal remains unchanged -->
     <div id="projectModal" class="modal">
       <div class="modal-content">
         <span class="close-button" id="closeModalButton">&times;</span>
@@ -115,7 +475,11 @@
 
           <div id="lebarSungaiContainer" style="display: none">
             <label for="lebarSungaiSegment">Lebar Sungai/Segment (m):</label>
-            <input type="text" id="lebarSungaiSegment" name="lebarSungaiSegment" />
+            <input
+              type="text"
+              id="lebarSungaiSegment"
+              name="lebarSungaiSegment"
+            />
           </div>
 
           <button type="submit" class="btn-start">Mulai & Simpan Sesi</button>
@@ -178,7 +542,8 @@
             userName: document.getElementById("userName").value,
             location: document.getElementById("location").value,
             projectType: document.getElementById("projectType").value,
-            lebarSungaiSegment: document.getElementById("lebarSungaiSegment").value,
+            lebarSungaiSegment:
+              document.getElementById("lebarSungaiSegment").value,
           };
 
           const success = await startNewSession(sessionData);

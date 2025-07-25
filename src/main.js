@@ -174,38 +174,18 @@ function updateUI(data) {
   }
 
   if (sessionProjectNameEl && sessionInfo) {
-    sessionProjectNameEl.textContent =
-      sessionInfo.Nama_Proyek || "Tidak Ada Sesi";
-    document.getElementById("sessionUserName").textContent =
-      sessionInfo.Nama_User || "-";
-    document.getElementById("sessionLocation").textContent =
-      sessionInfo.Lokasi_Teks || "-";
+    sessionProjectNameEl.textContent = sessionInfo.Nama_Proyek;
+    document.getElementById("sessionUserName").textContent = sessionInfo.Nama_User;
+    document.getElementById("sessionLocation").textContent = sessionInfo.Lokasi_Teks;
 
-    document
-      .getElementById("indicator-surya")
-      .classList.toggle(
-        "active",
-        projectType.includes("surya") || projectType === "semua"
-      );
-    document
-      .getElementById("indicator-angin")
-      .classList.toggle(
-        "active",
-        projectType.includes("angin") || projectType === "semua"
-      );
-    document
-      .getElementById("indicator-air")
-      .classList.toggle(
-        "active",
-        projectType.includes("air") || projectType === "semua"
-      );
+    document.getElementById("indicator-surya").classList.toggle("active", projectType.includes("surya") || projectType === "semua");
+    document.getElementById("indicator-angin").classList.toggle("active", projectType.includes("angin") || projectType === "semua");
+    document.getElementById("indicator-air").classList.toggle("active", projectType.includes("air") || projectType === "semua");
 
     const lebarSungaiCard = document.getElementById("card-lebar-sungai");
     if (projectType.includes("air") || projectType === "semua") {
       lebarSungaiCard.style.display = "flex";
-      document.querySelector(
-        '[data-value-id="lebarSungaiSegment"]'
-      ).textContent = sessionInfo.LebarSungaiSegment || "0";
+      document.querySelector('[data-value-id="lebarSungaiSegment"]').textContent = sessionInfo.LebarSungaiSegment || "0";
     } else {
       lebarSungaiCard.style.display = "none";
     }

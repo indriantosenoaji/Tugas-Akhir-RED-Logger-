@@ -40,6 +40,26 @@
               <span>Histori Sesi</span>
             </a>
           </li>
+          <li id="new-session-sidebar-item">
+            <a href="/welcome.html" class="nav-link">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon"
+              >
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Sesi Baru</span>
+            </a>
+          </li>
           <li>
             <a href="#" id="sidebarDummyButton" class="nav-link">
               <svg
@@ -263,6 +283,7 @@
             </div>
           </header>
 
+          <div id="dashboard-content-wrapper">
           <div class="dashboard-grid">
             <div class="grid-column column-left">
               <div class="card chart-card" id="card-iradiasi">
@@ -494,6 +515,16 @@
                 <div id="kedalamanAirChart" class="chart-container"></div>
               </div>
             </div>
+          </div>
+          </div>
+                    <div id="no-session-placeholder" class="placeholder-content" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <h4>Tidak Ada Sesi Pengukuran Aktif</h4>
+            <p>Silakan mulai sesi baru untuk melihat data secara langsung.</p>
+            <a href="/welcome.html" class="btn" style="background-color: var(--accent-green); color: var(--bg-primary); margin-top: 1rem;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Mulai Pengukuran Baru</span>
+            </a>
           </div>
         </div>
       </div>
