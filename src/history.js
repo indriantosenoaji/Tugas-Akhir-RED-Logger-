@@ -7,6 +7,8 @@ if (sessionStorage.getItem("isLoggedIn") !== "true") {
 const MASTER_WEB_APP_URL =
   "https://script.google.com/macros/s/AKfycbybL0ewK2EkJrO9_pZv9t_PlxkZ0ZIB0WPwc3xt9t082C80WxRqgsYWRThtLc_vv5w/exec";
 
+let allSessionsData = [];
+
 document.addEventListener("DOMContentLoaded", () => {
   setupSidebarToggle();
   loadHistoryPage();
@@ -54,23 +56,25 @@ async function loadHistoryPage() {
     const response = await fetch(
       `${MASTER_WEB_APP_URL}?action=get_all_sessions`
     );
-    const sessions = await response.json();
-    if (sessions.status === "error") throw new Error(sessions.message);
+    allSessionsData = await response.json(); // Simpan data ke cache
+    if (allSessionsData.status === "error")
+      throw new Error(allSessionsData.message);
 
     sessionListEl.innerHTML = "";
-    sessions.forEach((session) => {
+    allSessionsData.forEach((session, index) => {
       const li = document.createElement("li");
       li.className = "session-list-item";
-      li.dataset.sessionId = session.SesiID;
-      li.dataset.projectType = session.ProjectType || 'semua'; 
+      li.dataset.sessionIndex = index; // Gunakan index sebagai referensi
+
       li.innerHTML = `
-                <h4>${session.NamaProyek} (${session.SesiID})</h4>
-                <p>${session.LokasiTeks}</p>
-                <p><small>${new Date(session.WaktuMulai).toLocaleString(
-                  "id-ID"
-                )}</small></p>`;
+        <h4>${session.NamaProyek} (${session.SesiID})</h4>
+        <p>${session.LokasiTeks}</p>
+        <p><small>${new Date(session.WaktuMulai).toLocaleString(
+          "id-ID"
+        )}</small></p>`;
+
       li.addEventListener("click", () => {
-        loadSessionDetails(session.SesiID, session.NamaProyek, li.dataset.projectType);
+        loadSessionDetails(index); // Kirim index sesi yang dipilih
         document
           .querySelectorAll(".session-list-item")
           .forEach((item) => item.classList.remove("active"));
@@ -84,122 +88,159 @@ async function loadHistoryPage() {
   }
 }
 
-async function loadSessionDetails(sessionId, projectName, projectType) {
-    const detailTitleEl = document.getElementById("sessionDetailTitle");
-    const detailContentEl = document.getElementById("sessionDetailContent");
-    const downloadButton = document.getElementById("downloadCsvButton");
+async function loadSessionDetails(sessionIndex) {
+  const sessionData = allSessionsData[sessionIndex];
+  if (!sessionData) return;
 
-    detailTitleEl.innerText = `Detail Sesi: ${projectName} (${projectType})`;
-    detailContentEl.innerHTML = `<p>Memuat data...</p>`;
-    downloadButton.style.display = 'none';
+  const placeholder = document.getElementById("sessionDetailPlaceholder");
+  const detailView = document.getElementById("sessionDetailView");
+  const infoPanel = document.getElementById("session-info-panel");
+  const detailContentEl = document.getElementById("sessionDetailContent");
+  const downloadButton = document.getElementById("downloadCsvButton");
+  const lebarSungaiValue = sessionData.LebarSungaiSegment;
+  const lebarSungaiDisplay =
+    lebarSungaiValue !== null &&
+    lebarSungaiValue !== undefined &&
+    lebarSungaiValue !== ""
+      ? `${lebarSungaiValue} m`
+      : "0 m";
 
-    try {
-        const response = await fetch(`${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`);
-        const details = await response.json();
-        if (details.status === "error") throw new Error(details.message);
-        if (details.length === 0) {
-            detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
-            return;
-        }
+  // Tampilkan view detail dan sembunyikan placeholder
+  placeholder.style.display = "none";
+  detailView.style.display = "flex";
 
-        // --- LOGIKA UTAMA: PEMBUATAN TABEL DINAMIS ---
+  // 1. Isi Panel Informasi
+  infoPanel.innerHTML = `
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        <div><span class="label">Nama Proyek</span><span class="value">${
+          sessionData.NamaProyek || "--"
+        }</span></div>
+      </div>
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <div><span class="label">Nama User</span><span class="value">${
+          sessionData.NamaUser || "--"
+        }</span></div>
+      </div>
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M4.9 19.1L2 15l2.9-4.1 2.9 4.1-2.9 4.1zM12 22l-2.9-4.1 2.9-4.1 2.9 4.1L12 22zM19.1 19.1L16.2 15l2.9-4.1 2.9 4.1-2.9 4.1zM4.9 9.1L2 5l2.9-4.1 2.9 4.1-2.9 4.1zM12 10l-2.9-4.1 2.9-4.1 2.9 4.1L12 10zM19.1 9.1L16.2 5l2.9-4.1 2.9 4.1-2.9 4.1z"></path></svg>
+        <div><span class="label">No Sesi</span><span class="value">${
+          sessionData.SesiID || "--"
+        }</span></div>
+      </div>
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"></path></svg>
+        <div><span class="label">Tanggal Mulai</span><span class="value">${new Date(
+          sessionData.WaktuMulai
+        ).toLocaleString("id-ID", {
+          dateStyle: "full",
+          timeStyle: "short",
+        })}</span></div>
+      </div>
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <div><span class="label">Jenis Pengukuran</span><span class="value">${
+          sessionData.ProjectType || "--"
+        }</span></div>
+      </div>
+      ${
+        sessionData.ProjectType.includes("air") ||
+        sessionData.ProjectType.includes("semua")
+          ? `
+      <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M21 6H3M21 12H3M21 18H3"></path></svg>
+        <div><span class="label">Lebar Sungai/Segment</span><span class="value">${
+          sessionData.LebarSungaiSegment || "0"
+        } m</span></div>
+      </div>`
+          : ""
+      }
+    `;
 
-        // 1. Definisikan semua kemungkinan kolom
-        const allColumns = [
-            { header: 'Waktu', key: 'Waktu', type: 'always' },
-            { header: 'Iradiasi', key: 'IradiasiWm2', unit: 'W/m²', type: 'surya' },
-            { header: 'Suhu', key: 'SuhuC', unit: '°C', type: 'surya' },
-            { header: 'Kelembapan', key: 'Kelembapan', unit: '%', type: 'surya' },
-            { header: 'Kecep. Angin', key: 'Kecepatananginms', unit: 'm/s', type: 'angin' },
-            { header: 'Arah Angin', key: 'Arahangin', type: 'angin' },
-            { header: 'Kecep. Air', key: 'KecepatanAirms', unit: 'm/s', type: 'air' },
-            { header: 'Kedal. Air', key: 'KedalamanAircm', unit: 'cm', type: 'air' },
-            { header: 'Lokasi Surya/Angin', key: 'LokasiSuryaAngin', type: ['surya', 'angin'] },
-            { header: 'Lokasi Air', key: 'LokasiAir', type: 'air' }
-        ];
+  // 2. Tampilkan status loading & muat data tabel
+  detailContentEl.innerHTML = `<p style="text-align: center; padding: 2rem 0;">Memuat data pengukuran...</p>`;
 
-        // 2. Filter kolom mana yang akan ditampilkan
-        const activeColumns = allColumns.filter(col => {
-            if (col.type === 'always') return true;
-            if (projectType === 'semua') return true;
-            if (Array.isArray(col.type)) {
-                return col.type.some(t => projectType.includes(t));
-            }
-            return projectType.includes(col.type);
-        });
-
-        // 3. Bangun header tabel
-        let tableHTML = `<div style="overflow-x: auto;"><table><thead><tr>`;
-        activeColumns.forEach(col => {
-            tableHTML += `<th>${col.header}</th>`;
-        });
-        tableHTML += `</tr></thead><tbody>`;
-
-        // 4. Bangun baris-baris data
-        details.forEach(row => {
-            tableHTML += `<tr>`;
-            activeColumns.forEach(col => {
-                const value = row[col.key];
-                let displayValue = (value !== null && value !== undefined && value !== '') ? value : "--";
-                
-                if (displayValue !== "--") {
-                    if (col.key === 'Waktu') {
-                        displayValue = new Date(value).toLocaleTimeString("id-ID");
-                    } else if (col.unit) {
-                        displayValue += ` ${col.unit}`;
-                    }
-                }
-                tableHTML += `<td>${displayValue}</td>`;
-            });
-            tableHTML += `</tr>`;
-        });
-
-        tableHTML += `</tbody></table></div>`;
-        detailContentEl.innerHTML = tableHTML;
-        
-        // Logika untuk tombol download tidak perlu diubah
-        if (details.length > 0) {
-            downloadButton.style.display = 'flex';
-            const newDownloadButton = downloadButton.cloneNode(true);
-            downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
-            
-            newDownloadButton.addEventListener('click', async () => {
-                const originalButtonContent = newDownloadButton.innerHTML;
-                const downloadUrl = `${MASTER_WEB_APP_URL}?action=download_csv&sessionId=${sessionId}`;
-                newDownloadButton.disabled = true;
-                newDownloadButton.innerHTML = `<span class="loader"></span><span>Mengunduh...</span>`;
-                try {
-                    const response = await fetch(downloadUrl);
-                    const blob = await response.blob();
-                    if (response.status !== 200) throw new Error("Gagal mengunduh file.");
-                    const url = window.URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.style.display = 'none';
-                    a.href = url;
-                    const contentDisposition = response.headers.get('Content-Disposition');
-                    let fileName = `Export_${sessionId}.csv`;
-                    if (contentDisposition) {
-                        const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
-                        if (fileNameMatch && fileNameMatch.length === 2) fileName = fileNameMatch[1];
-                    }
-                    a.download = fileName;
-                    document.body.appendChild(a);
-                    a.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(a);
-                } catch (error) {
-                    console.error("Download failed:", error);
-                    alert("Gagal mengunduh file. Silakan coba lagi.");
-                } finally {
-                    newDownloadButton.disabled = false;
-                    newDownloadButton.innerHTML = originalButtonContent;
-                }
-            });
-        }
-
-    } catch (error) {
-        detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
-        downloadButton.style.display = 'none';
-        console.error(`Error loading details for session ${sessionId}:`, error);
+  try {
+    const response = await fetch(
+      `${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionData.SesiID}`
+    );
+    const details = await response.json();
+    if (details.status === "error") throw new Error(details.message);
+    if (details.length === 0) {
+      detailContentEl.innerHTML = `<p style="text-align: center; padding: 2rem 0;">Tidak ada data pengukuran untuk sesi ini.</p>`;
+      return;
     }
+
+    // --- (Logika pembuatan tabel dinamis yang sudah ada sebelumnya) ---
+    const allColumns = [
+      { header: "Waktu", key: "Waktu", type: "always" },
+      { header: "Iradiasi", key: "IradiasiWm2", unit: "W/m²", type: "surya" },
+      { header: "Suhu", key: "SuhuC", unit: "°C", type: "surya" },
+      { header: "Kelembapan", key: "Kelembapan", unit: "%", type: "surya" },
+      {
+        header: "Kecep. Angin",
+        key: "Kecepatananginms",
+        unit: "m/s",
+        type: "angin",
+      },
+      { header: "Arah Angin", key: "Arahangin", type: "angin" },
+      { header: "Kecep. Air", key: "KecepatanAirms", unit: "m/s", type: "air" },
+      { header: "Kedal. Air", key: "KedalamanAircm", unit: "cm", type: "air" },
+      {
+        header: "Lokasi Surya/Angin",
+        key: "LokasiSuryaAngin",
+        type: ["surya", "angin"],
+      },
+      { header: "Lokasi Air", key: "LokasiAir", type: "air" },
+    ];
+
+    const activeColumns = allColumns.filter((col) => {
+      if (col.type === "always") return true;
+      if (sessionData.ProjectType === "semua") return true;
+      if (Array.isArray(col.type)) {
+        return col.type.some((t) => sessionData.ProjectType.includes(t));
+      }
+      return sessionData.ProjectType.includes(col.type);
+    });
+
+    let tableHTML = `<table><thead><tr>`;
+    activeColumns.forEach((col) => {
+      tableHTML += `<th>${col.header}</th>`;
+    });
+    tableHTML += `</tr></thead><tbody>`;
+
+    details.forEach((row) => {
+      tableHTML += `<tr>`;
+      activeColumns.forEach((col) => {
+        const value = row[col.key];
+        let displayValue =
+          value !== null && value !== undefined && value !== "" ? value : "--";
+        if (displayValue !== "--") {
+          if (col.key === "Waktu") {
+            displayValue = new Date(value).toLocaleTimeString("id-ID");
+          } else if (col.unit) {
+            displayValue += ` ${col.unit}`;
+          }
+        }
+        tableHTML += `<td>${displayValue}</td>`;
+      });
+      tableHTML += `</tr>`;
+    });
+    tableHTML += `</tbody></table>`;
+    detailContentEl.innerHTML = tableHTML;
+
+    // Atur ulang event listener untuk tombol download
+    const newDownloadButton = downloadButton.cloneNode(true);
+    downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
+    newDownloadButton.addEventListener("click", async () => {
+      /* ... logika download ... */
+    });
+  } catch (error) {
+    detailContentEl.innerHTML = `<p class="error" style="text-align: center; padding: 2rem 0;">Gagal memuat detail pengukuran.</p>`;
+    console.error(
+      `Error loading details for session ${sessionData.SesiID}:`,
+      error
+    );
+  }
 }

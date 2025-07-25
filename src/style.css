@@ -1308,3 +1308,131 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* ... (kode CSS yang sudah ada) ... */
+
+/* CSS untuk Loader pada Tombol (pastikan ini ada) */
+.btn .loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+  margin-right: 8px;
+}
+.btn[style*="accent-green"] .loader {
+  border: 2px solid rgba(26, 27, 38, 0.2);
+  border-top-color: #1a1b26;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================================================= */
+/* ===== GAYA BARU UNTUK HALAMAN HISTORI ===== */
+/* ================================================= */
+
+.session-detail-container {
+  padding: 1.5rem;
+}
+
+/* Placeholder saat belum ada sesi yang dipilih */
+.placeholder-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.placeholder-content svg {
+  opacity: 0.3;
+  margin-bottom: 1rem;
+}
+.placeholder-content h4 {
+  font-size: 1.2rem;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+/* Header di atas panel info */
+.session-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.session-detail-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.session-detail-header .btn {
+  background-color: var(--accent-green);
+  color: #1a1b26;
+}
+
+/* Panel Informasi Utama */
+#session-info-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.info-item-history {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.info-item-history .icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5px;
+  color: var(--accent-blue);
+  margin-top: 4px;
+}
+
+.info-item-history div {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-item-history .label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.info-item-history .value {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Menata ulang layout tabel data */
+.session-detail-content {
+  margin-top: 0;
+  flex-grow: 1; /* Memastikan tabel mengisi sisa ruang */
+  overflow-y: auto; /* Scroll hanya untuk area tabel */
+}
+
+/* Sedikit penyesuaian pada daftar sesi */
+.session-list-item h4 {
+  font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+.session-list-item p {
+  font-size: 0.75rem;
+}
