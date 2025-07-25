@@ -1285,3 +1285,26 @@ body {
     font-size: 1.3rem;
     font-weight: 600;
 }
+
+.btn .loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.btn[style*="accent-green"] .loader {
+  border: 2px solid rgba(26, 27, 38, 0.2);
+  border-top-color: #1a1b26;
+}
+
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

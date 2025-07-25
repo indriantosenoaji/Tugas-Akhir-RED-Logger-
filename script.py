@@ -85,10 +85,10 @@ def send_data_to_spreadsheet(jumlah_data=50):
             print(f"❌ [Air] Terjadi error koneksi: {e}")
             
         # --- PERUBAHAN DI SINI ---
-        # Jeda 10 detik sebelum mengirim set data berikutnya
+        # Jeda 1 detik sebelum mengirim set data berikutnya
         if i < jumlah_data - 1:
-            print(f"⏳ Menunggu 10 detik...")
-            time.sleep(3)
+            print(f"⏳ Menunggu 1 detik...")
+            time.sleep(1)
 
     print("\n🎉 Selesai! Semua data dummy telah dikirim.")
 
