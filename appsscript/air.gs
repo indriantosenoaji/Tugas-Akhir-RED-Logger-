@@ -2,6 +2,7 @@ const SPREADSHEET_ID_AIR = '1unmpiQsy5mhcMIwP25iWp4iDT-5CtDN1A8SGBuzy5Ks';
 const SPREADSHEET_ID_SURYA_ANGIN = '15L4Od-FhS6yJxZVc9C1TYDyO-7A_wOcgSYDp6fB_OV8'; 
 const LOG_SHEET_NAME = 'LogData';
 const SESSION_SHEET_NAME = 'Project_Sessions';
+const DATA_LIMIT = 40;
 
 function doGet(e) {
   try {
@@ -12,6 +13,14 @@ function doGet(e) {
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
     const sheet = ss.getSheetByName(LOG_SHEET_NAME);
+
+    // --- PENGECEKAN BATAS DATA ---
+    const dataCount = sheet.getLastRow() - 1;
+    if (dataCount >= DATA_LIMIT) {
+      return ContentService.createTextOutput("Limit reached").setMimeType(ContentService.MimeType.TEXT);
+    }
+    // --- AKHIR PENGECEKAN ---
+
     const params = e.parameter;
     const timestamp = new Date();
     const tanggal = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
@@ -39,7 +48,7 @@ function getActiveSessionIdFromMaster() {
     
     if (lastRow < 2) return null;
     
-    const lastSessionStatus = sessionSheet.getRange(lastRow, 6).getValue(); // Kolom 5 = Status
+    const lastSessionStatus = sessionSheet.getRange(lastRow, 7).getValue(); // Kolom 5 = Status
     
     if (lastSessionStatus === 'Aktif') {
       return sessionSheet.getRange(lastRow, 1).getValue(); // Kolom 1 = Sesi_ID
