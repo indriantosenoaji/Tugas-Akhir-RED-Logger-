@@ -17,7 +17,7 @@
     <div class="app-layout" id="appLayout">
       <nav class="sidebar">
         <div class="sidebar-header">
-          <h2>REDLogger</h2>
+          <img src="/logo-no-bg.png" alt="REDLogger" class="sidebar-logo" />
         </div>
         <ul class="sidebar-menu">
           <li>
@@ -284,245 +284,293 @@
           </header>
 
           <div id="dashboard-content-wrapper">
-          <div class="dashboard-grid">
-            <div class="grid-column column-left">
-              <div class="card chart-card" id="card-iradiasi">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <circle cx="12" cy="12" r="5"></circle>
-                      <line x1="12" y1="1" x2="12" y2="3"></line>
-                      <line x1="12" y1="21" x2="12" y2="23"></line>
-                      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                      <line x1="1" y1="12" x2="3" y2="12"></line>
-                      <line x1="21" y1="12" x2="23" y2="12"></line>
-                      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                    </svg>
-                    Iradiasi
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="iradiasi">--</span> W/m²
-                  </p>
+            <div class="dashboard-grid">
+              <div class="grid-column column-left">
+                <div class="card chart-card" id="card-iradiasi">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line
+                          x1="18.36"
+                          y1="18.36"
+                          x2="19.78"
+                          y2="19.78"
+                        ></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                      </svg>
+                      Iradiasi
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="iradiasi">--</span> W/m²
+                    </p>
+                  </div>
+                  <div id="iradiasiChart" class="chart-container"></div>
                 </div>
-                <div id="iradiasiChart" class="chart-container"></div>
-              </div>
 
-              <div class="card chart-card" id="card-angin">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path
-                        d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"
-                      ></path>
-                    </svg>
-                    Kecepatan Angin
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="angin">--</span> m/s
-                  </p>
+                <div class="card chart-card" id="card-angin">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path
+                          d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"
+                        ></path>
+                      </svg>
+                      Kecepatan Angin
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="angin">--</span> m/s
+                    </p>
+                  </div>
+                  <div id="anginChart" class="chart-container"></div>
                 </div>
-                <div id="anginChart" class="chart-container"></div>
-              </div>
 
-              <div class="card chart-card" id="card-kecepatan-air">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path d="M3 12h18M3 6h18M3 18h18"></path>
-                    </svg>
-                    Kecepatan Air
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="kecepatanAir">--</span> m/s
-                  </p>
-                </div>
-                <div id="kecepatanAirChart" class="chart-container"></div>
-              </div>
-            </div>
-
-            <div class="grid-column column-middle">
-              <div class="card chart-card" id="card-arah-angin">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path d="M12 2L6.5 21.5 12 17l5.5 4.5z"></path>
-                    </svg>
-                    Arah Angin
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="arahAnginTeks">--</span>
-                  </p>
-                </div>
-                <div id="arahAnginChart" class="chart-container"></div>
-              </div>
-
-              <div class="card compact-card card-hidden" id="card-lebar-sungai">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path d="M21 6H3M21 12H3M21 18H3"></path>
-                    </svg>
-                    Lebar Sungai/Segment
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="lebarSungaiSegment">--</span> m
-                  </p>
+                <div class="card chart-card" id="card-kecepatan-air">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path d="M3 12h18M3 6h18M3 18h18"></path>
+                      </svg>
+                      Kecepatan Air
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="kecepatanAir">--</span> m/s
+                    </p>
+                  </div>
+                  <div id="kecepatanAirChart" class="chart-container"></div>
                 </div>
               </div>
 
-              <div class="card map-card" id="card-map">
-                <div id="map"></div>
-                <div id="time-display" class="time-display"></div>
-              </div>
-            </div>
-
-            <div class="grid-column column-right">
-              <div class="card chart-card" id="card-suhu">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path
-                        d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"
-                      ></path>
-                    </svg>
-                    Suhu
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="suhu">--</span>°C
-                  </p>
+              <div class="grid-column column-middle">
+                <div class="card chart-card" id="card-arah-angin">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path d="M12 2L6.5 21.5 12 17l5.5 4.5z"></path>
+                      </svg>
+                      Arah Angin
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="arahAnginTeks">--</span>
+                    </p>
+                  </div>
+                  <div id="arahAnginChart" class="chart-container"></div>
                 </div>
-                <div id="suhuChart" class="chart-container"></div>
+
+                <div
+                  class="card compact-card card-hidden"
+                  id="card-lebar-sungai"
+                >
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path d="M21 6H3M21 12H3M21 18H3"></path>
+                      </svg>
+                      Lebar Sungai/Segment
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="lebarSungaiSegment">--</span> m
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card map-card" id="card-map">
+                  <div id="map"></div>
+                  <div id="time-display" class="time-display"></div>
+                </div>
               </div>
 
-              <div class="card chart-card" id="card-kelembapan">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                    </svg>
-                    Kelembapan
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="kelembapan">--</span>%
-                  </p>
+              <div class="grid-column column-right">
+                <div class="card chart-card" id="card-suhu">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path
+                          d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"
+                        ></path>
+                      </svg>
+                      Suhu
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="suhu">--</span>°C
+                    </p>
+                  </div>
+                  <div id="suhuChart" class="chart-container"></div>
                 </div>
-                <div id="kelembapanChart" class="chart-container"></div>
-              </div>
 
-              <div class="card chart-card" id="card-kedalaman-air">
-                <div class="card-header">
-                  <h3>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      class="icon"
-                    >
-                      <path d="M21 6H3M21 12H3M21 18H3"></path>
-                      <path d="M7 3v18"></path>
-                    </svg>
-                    Kedalaman Air
-                  </h3>
-                  <p class="latest-value">
-                    <span data-value-id="kedalamanAir">--</span> cm
-                  </p>
+                <div class="card chart-card" id="card-kelembapan">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                      </svg>
+                      Kelembapan
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="kelembapan">--</span>%
+                    </p>
+                  </div>
+                  <div id="kelembapanChart" class="chart-container"></div>
                 </div>
-                <div id="kedalamanAirChart" class="chart-container"></div>
+
+                <div class="card chart-card" id="card-kedalaman-air">
+                  <div class="card-header">
+                    <h3>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="icon"
+                      >
+                        <path d="M21 6H3M21 12H3M21 18H3"></path>
+                        <path d="M7 3v18"></path>
+                      </svg>
+                      Kedalaman Air
+                    </h3>
+                    <p class="latest-value">
+                      <span data-value-id="kedalamanAir">--</span> cm
+                    </p>
+                  </div>
+                  <div id="kedalamanAirChart" class="chart-container"></div>
+                </div>
               </div>
             </div>
           </div>
-          </div>
-                    <div id="no-session-placeholder" class="placeholder-content" style="display: none;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <div
+            id="no-session-placeholder"
+            class="placeholder-content"
+            style="display: none"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
             <h4>Tidak Ada Sesi Pengukuran Aktif</h4>
             <p>Silakan mulai sesi baru untuk melihat data secara langsung.</p>
-            <a href="/welcome.html" class="btn" style="background-color: var(--accent-green); color: var(--bg-primary); margin-top: 1rem;">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <a
+              href="/welcome.html"
+              class="btn"
+              style="
+                background-color: var(--accent-green);
+                color: var(--bg-primary);
+                margin-top: 1rem;
+              "
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon"
+              >
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
               <span>Mulai Pengukuran Baru</span>
             </a>
           </div>
