@@ -2,9 +2,9 @@ import "./style.css";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import * as echarts from "echarts";
-import iconUrl from 'leaflet/dist/images/marker-icon.png';
-import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
-import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+import iconUrl from "leaflet/dist/images/marker-icon.png";
+import iconRetinaUrl from "leaflet/dist/images/marker-icon-2x.png";
+import shadowUrl from "leaflet/dist/images/marker-shadow.png";
 delete L.Icon.Default.prototype._getIconUrl;
 
 L.Icon.Default.mergeOptions({
@@ -23,11 +23,12 @@ if (
 const MASTER_WEB_APP_URL =
   "https://script.google.com/macros/s/AKfycbybL0ewK2EkJrO9_pZv9t_PlxkZ0ZIB0WPwc3xt9t082C80WxRqgsYWRThtLc_vv5w/exec";
 
-  
 let map;
 let marker;
 const charts = {};
 let windArrow, windDirectionText;
+let limitModal, modalArchiveButton, modalResetButton;
+let isLimitReached = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   const dashboardPage = document.getElementById("page-dashboard");
@@ -44,8 +45,18 @@ function initializeDashboard() {
   initializeCharts();
   updateLiveTime();
 
+  // Ambil elemen modal baru
+  limitModal = document.getElementById("limitReachedModal");
+  modalArchiveButton = document.getElementById("modalArchiveButton");
+  modalResetButton = document.getElementById("modalResetButton");
+
   fetchAndUpdateDashboard();
-  setInterval(fetchAndUpdateDashboard, 500);
+  // Perbarui interval agar tidak berjalan jika limit tercapai
+  setInterval(() => {
+    if (!isLimitReached) {
+      fetchAndUpdateDashboard();
+    }
+  }, 1000); // Percepat interval untuk responsifitas
   setInterval(updateLiveTime, 500);
 }
 
@@ -150,9 +161,17 @@ async function fetchAndUpdateDashboard() {
 }
 
 function updateUI(data) {
-  const { sessionInfo, timeSeriesData } = data;
+  const { sessionInfo, timeSeriesData, dataCount, isFull } = data;
   const projectType = sessionInfo?.ProjectType || "";
   const sessionProjectNameEl = document.getElementById("sessionProjectName");
+
+  if (isFull) {
+    isLimitReached = true;
+    limitModal.style.display = 'block';
+  } else {
+    isLimitReached = false;
+    limitModal.style.display = 'none';
+  }
 
   if (sessionProjectNameEl && sessionInfo) {
     sessionProjectNameEl.textContent =
@@ -184,8 +203,9 @@ function updateUI(data) {
     const lebarSungaiCard = document.getElementById("card-lebar-sungai");
     if (projectType.includes("air") || projectType === "semua") {
       lebarSungaiCard.style.display = "flex";
-      document.querySelector('[data-value-id="lebarSungaiSegment"]').textContent =
-        sessionInfo.LebarSungaiSegment  || "0";
+      document.querySelector(
+        '[data-value-id="lebarSungaiSegment"]'
+      ).textContent = sessionInfo.LebarSungaiSegment || "0";
     } else {
       lebarSungaiCard.style.display = "none";
     }
@@ -523,6 +543,24 @@ function setupEventListeners() {
       handleControlClick("send_dummy_data");
     });
   }
+
+  // --- EVENT LISTENER BARU UNTUK TOMBOL MODAL ---
+  if (modalArchiveButton) {
+      modalArchiveButton.addEventListener('click', () => {
+          handleControlClick("finish_session");
+          isLimitReached = false; // Reset status
+          limitModal.style.display = 'none'; // Sembunyikan modal
+      });
+  }
+
+  if (modalResetButton) {
+      modalResetButton.addEventListener('click', () => {
+          handleControlClick("reset_log");
+          isLimitReached = false; // Reset status
+          limitModal.style.display = 'none'; // Sembunyikan modal
+      });
+  }
+  // --- AKHIR EVENT LISTENER BARU ---
 }
 
 async function handleControlClick(action) {

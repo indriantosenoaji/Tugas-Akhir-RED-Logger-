@@ -62,6 +62,7 @@ async function loadHistoryPage() {
       const li = document.createElement("li");
       li.className = "session-list-item";
       li.dataset.sessionId = session.SesiID;
+      li.dataset.projectType = session.ProjectType || 'semua'; 
       li.innerHTML = `
                 <h4>${session.NamaProyek} (${session.SesiID})</h4>
                 <p>${session.LokasiTeks}</p>
@@ -69,7 +70,7 @@ async function loadHistoryPage() {
                   "id-ID"
                 )}</small></p>`;
       li.addEventListener("click", () => {
-        loadSessionDetails(session.SesiID, session.NamaProyek);
+        loadSessionDetails(session.SesiID, session.NamaProyek, li.dataset.projectType);
         document
           .querySelectorAll(".session-list-item")
           .forEach((item) => item.classList.remove("active"));
@@ -83,123 +84,122 @@ async function loadHistoryPage() {
   }
 }
 
-async function loadSessionDetails(sessionId, projectName) {
-  const detailTitleEl = document.getElementById("sessionDetailTitle");
-  const detailContentEl = document.getElementById("sessionDetailContent");
-  const downloadButton = document.getElementById("downloadCsvButton");
+async function loadSessionDetails(sessionId, projectName, projectType) {
+    const detailTitleEl = document.getElementById("sessionDetailTitle");
+    const detailContentEl = document.getElementById("sessionDetailContent");
+    const downloadButton = document.getElementById("downloadCsvButton");
 
-  detailTitleEl.innerText = `Detail Sesi: ${projectName} (${sessionId})`;
-  detailContentEl.innerHTML = `<p>Memuat data...</p>`;
-  downloadButton.style.display = "none";
+    detailTitleEl.innerText = `Detail Sesi: ${projectName} (${projectType})`;
+    detailContentEl.innerHTML = `<p>Memuat data...</p>`;
+    downloadButton.style.display = 'none';
 
-  try {
-    const response = await fetch(
-      `${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`
-    );
-    const details = await response.json();
-    if (details.status === "error") throw new Error(details.message);
-    if (details.length === 0) {
-      detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
-      return;
-    }
+    try {
+        const response = await fetch(`${MASTER_WEB_APP_URL}?action=get_session_details&sessionId=${sessionId}`);
+        const details = await response.json();
+        if (details.status === "error") throw new Error(details.message);
+        if (details.length === 0) {
+            detailContentEl.innerHTML = `<p>Tidak ada data pengukuran untuk sesi ini.</p>`;
+            return;
+        }
 
-    let tableHTML = `
-            <div style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Waktu</th>
-                            <th>Iradiasi</th>
-                            <th>Suhu</th>
-                            <th>Kelembapan</th>
-                            <th>Kecep. Angin</th>
-                            <th>Arah Angin</th>
-                            <th>Kecep. Air</th>
-                            <th>Kedal. Air</th>
-                            <th>Lokasi Surya/Angin</th>
-                            <th>Lokasi Air</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+        // --- LOGIKA UTAMA: PEMBUATAN TABEL DINAMIS ---
 
-    const formatValue = (value, unit) =>
-      value !== null && value !== undefined && value !== ""
-        ? `${value} ${unit}`
-        : "--";
+        // 1. Definisikan semua kemungkinan kolom
+        const allColumns = [
+            { header: 'Waktu', key: 'Waktu', type: 'always' },
+            { header: 'Iradiasi', key: 'IradiasiWm2', unit: 'W/m²', type: 'surya' },
+            { header: 'Suhu', key: 'SuhuC', unit: '°C', type: 'surya' },
+            { header: 'Kelembapan', key: 'Kelembapan', unit: '%', type: 'surya' },
+            { header: 'Kecep. Angin', key: 'Kecepatananginms', unit: 'm/s', type: 'angin' },
+            { header: 'Arah Angin', key: 'Arahangin', type: 'angin' },
+            { header: 'Kecep. Air', key: 'KecepatanAirms', unit: 'm/s', type: 'air' },
+            { header: 'Kedal. Air', key: 'KedalamanAircm', unit: 'cm', type: 'air' },
+            { header: 'Lokasi Surya/Angin', key: 'LokasiSuryaAngin', type: ['surya', 'angin'] },
+            { header: 'Lokasi Air', key: 'LokasiAir', type: 'air' }
+        ];
 
-    details.forEach((row) => {
-      tableHTML += `
-                <tr>
-                    <td>${new Date(row.Waktu).toLocaleTimeString("id-ID")}</td>
-                    <td>${formatValue(row.IradiasiWm2, "W/m²")}</td>
-                    <td>${formatValue(row.SuhuC, "°C")}</td>
-                    <td>${formatValue(row.Kelembapan, "%")}</td>
-                    <td>${formatValue(row.Kecepatananginms, "m/s")}</td>
-                    <td>${row.Arahangin || "--"}</td>
-                    <td>${formatValue(row.KecepatanAirms, "m/s")}</td>
-                    <td>${formatValue(row.KedalamanAircm, "cm")}</td>
-                    <td>${row.LokasiSuryaAngin || "--"}</td>
-                    <td>${row.LokasiAir || "--"}</td>
-                </tr>`;
-    });
-    tableHTML += `</tbody></table></div>`;
-    detailContentEl.innerHTML = tableHTML;
+        // 2. Filter kolom mana yang akan ditampilkan
+        const activeColumns = allColumns.filter(col => {
+            if (col.type === 'always') return true;
+            if (projectType === 'semua') return true;
+            if (Array.isArray(col.type)) {
+                return col.type.some(t => projectType.includes(t));
+            }
+            return projectType.includes(col.type);
+        });
 
+        // 3. Bangun header tabel
+        let tableHTML = `<div style="overflow-x: auto;"><table><thead><tr>`;
+        activeColumns.forEach(col => {
+            tableHTML += `<th>${col.header}</th>`;
+        });
+        tableHTML += `</tr></thead><tbody>`;
+
+        // 4. Bangun baris-baris data
+        details.forEach(row => {
+            tableHTML += `<tr>`;
+            activeColumns.forEach(col => {
+                const value = row[col.key];
+                let displayValue = (value !== null && value !== undefined && value !== '') ? value : "--";
+                
+                if (displayValue !== "--") {
+                    if (col.key === 'Waktu') {
+                        displayValue = new Date(value).toLocaleTimeString("id-ID");
+                    } else if (col.unit) {
+                        displayValue += ` ${col.unit}`;
+                    }
+                }
+                tableHTML += `<td>${displayValue}</td>`;
+            });
+            tableHTML += `</tr>`;
+        });
+
+        tableHTML += `</tbody></table></div>`;
+        detailContentEl.innerHTML = tableHTML;
+        
+        // Logika untuk tombol download tidak perlu diubah
         if (details.length > 0) {
             downloadButton.style.display = 'flex';
-            
             const newDownloadButton = downloadButton.cloneNode(true);
             downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
             
-            // --- PERBAIKAN LOGIKA DENGAN ANIMASI LOADING DI SINI ---
             newDownloadButton.addEventListener('click', async () => {
                 const originalButtonContent = newDownloadButton.innerHTML;
                 const downloadUrl = `${MASTER_WEB_APP_URL}?action=download_csv&sessionId=${sessionId}`;
-
-                // 1. Ubah tombol ke status loading
                 newDownloadButton.disabled = true;
                 newDownloadButton.innerHTML = `<span class="loader"></span><span>Mengunduh...</span>`;
-
                 try {
                     const response = await fetch(downloadUrl);
                     const blob = await response.blob();
-                    
-                    if (response.status !== 200) {
-                       throw new Error("Gagal mengunduh file dari server.");
-                    }
-
+                    if (response.status !== 200) throw new Error("Gagal mengunduh file.");
                     const url = window.URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.style.display = 'none';
                     a.href = url;
-                    
                     const contentDisposition = response.headers.get('Content-Disposition');
                     let fileName = `Export_${sessionId}.csv`;
-                    if (contentDisposition && contentDisposition.indexOf('attachment') !== -1) {
+                    if (contentDisposition) {
                         const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
-                        if (fileNameMatch && fileNameMatch.length === 2)
-                            fileName = fileNameMatch[1];
+                        if (fileNameMatch && fileNameMatch.length === 2) fileName = fileNameMatch[1];
                     }
                     a.download = fileName;
-                    
                     document.body.appendChild(a);
                     a.click();
-                    
                     window.URL.revokeObjectURL(url);
                     document.body.removeChild(a);
-
                 } catch (error) {
                     console.error("Download failed:", error);
                     alert("Gagal mengunduh file. Silakan coba lagi.");
                 } finally {
-                    // 2. Kembalikan tombol ke status semula
                     newDownloadButton.disabled = false;
                     newDownloadButton.innerHTML = originalButtonContent;
                 }
-            });    }
-  } catch (error) {
-    detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
-    downloadButton.style.display = 'none';
-    console.error(`Error loading details for session ${sessionId}:`, error);
-  }
+            });
+        }
+
+    } catch (error) {
+        detailContentEl.innerHTML = `<p class="error">Gagal memuat detail sesi.</p>`;
+        downloadButton.style.display = 'none';
+        console.error(`Error loading details for session ${sessionId}:`, error);
+    }
 }
