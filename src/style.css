@@ -239,6 +239,7 @@ body {
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
+
 .modal-content {
   background-color: var(--bg-secondary);
   margin: 15% auto;
@@ -253,6 +254,22 @@ body {
   -ms-border-radius: 12px;
   -o-border-radius: 12px;
 }
+
+.modal-content-project {
+  background-color: var(--bg-secondary);
+  margin: 6% auto;
+  padding: 2rem;
+  border: 1px solid var(--border-color);
+  width: 90%;
+  max-width: 500px;
+  border-radius: 12px;
+  position: relative;
+  -webkit-border-radius: 12px;
+  -moz-border-radius: 12px;
+  -ms-border-radius: 12px;
+  -o-border-radius: 12px;
+}
+
 .close-button {
   color: var(--text-secondary);
   position: absolute;
