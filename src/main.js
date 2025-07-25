@@ -167,25 +167,44 @@ function updateUI(data) {
 
   if (isFull) {
     isLimitReached = true;
-    limitModal.style.display = 'block';
+    limitModal.style.display = "block";
   } else {
     isLimitReached = false;
-    limitModal.style.display = 'none';
+    limitModal.style.display = "none";
   }
 
   if (sessionProjectNameEl && sessionInfo) {
     sessionProjectNameEl.textContent = sessionInfo.Nama_Proyek;
-    document.getElementById("sessionUserName").textContent = sessionInfo.Nama_User;
-    document.getElementById("sessionLocation").textContent = sessionInfo.Lokasi_Teks;
+    document.getElementById("sessionUserName").textContent =
+      sessionInfo.Nama_User;
+    document.getElementById("sessionLocation").textContent =
+      sessionInfo.Lokasi_Teks;
 
-    document.getElementById("indicator-surya").classList.toggle("active", projectType.includes("surya") || projectType === "semua");
-    document.getElementById("indicator-angin").classList.toggle("active", projectType.includes("angin") || projectType === "semua");
-    document.getElementById("indicator-air").classList.toggle("active", projectType.includes("air") || projectType === "semua");
+    document
+      .getElementById("indicator-surya")
+      .classList.toggle(
+        "active",
+        projectType.includes("surya") || projectType === "semua"
+      );
+    document
+      .getElementById("indicator-angin")
+      .classList.toggle(
+        "active",
+        projectType.includes("angin") || projectType === "semua"
+      );
+    document
+      .getElementById("indicator-air")
+      .classList.toggle(
+        "active",
+        projectType.includes("air") || projectType === "semua"
+      );
 
     const lebarSungaiCard = document.getElementById("card-lebar-sungai");
     if (projectType.includes("air") || projectType === "semua") {
       lebarSungaiCard.style.display = "flex";
-      document.querySelector('[data-value-id="lebarSungaiSegment"]').textContent = sessionInfo.LebarSungaiSegment || "0";
+      document.querySelector(
+        '[data-value-id="lebarSungaiSegment"]'
+      ).textContent = sessionInfo.LebarSungaiSegment || "0";
     } else {
       lebarSungaiCard.style.display = "none";
     }
@@ -291,11 +310,11 @@ function updateUI(data) {
   const baseChartOption = {
     tooltip: {
       trigger: "axis",
-      backgroundColor: "rgba(36, 40, 59, 0.9)",
-      borderColor: "#414868",
+      backgroundColor: "rgba(31, 41, 55, 0.9)",
+      borderColor: "#374151",
     },
     xAxis: { type: "category", boundaryGap: false, data: labels },
-    yAxis: { type: "value", splitLine: { lineStyle: { color: "#363b52" } } },
+    yAxis: { type: "value", splitLine: { lineStyle: { color: "#4b5563" } } },
     grid: {
       left: "3%",
       right: "8%",
@@ -526,19 +545,19 @@ function setupEventListeners() {
 
   // --- EVENT LISTENER BARU UNTUK TOMBOL MODAL ---
   if (modalArchiveButton) {
-      modalArchiveButton.addEventListener('click', () => {
-          handleControlClick("finish_session");
-          isLimitReached = false; // Reset status
-          limitModal.style.display = 'none'; // Sembunyikan modal
-      });
+    modalArchiveButton.addEventListener("click", () => {
+      handleControlClick("finish_session");
+      isLimitReached = false; // Reset status
+      limitModal.style.display = "none"; // Sembunyikan modal
+    });
   }
 
   if (modalResetButton) {
-      modalResetButton.addEventListener('click', () => {
-          handleControlClick("reset_log");
-          isLimitReached = false; // Reset status
-          limitModal.style.display = 'none'; // Sembunyikan modal
-      });
+    modalResetButton.addEventListener("click", () => {
+      handleControlClick("reset_log");
+      isLimitReached = false; // Reset status
+      limitModal.style.display = "none"; // Sembunyikan modal
+    });
   }
   // --- AKHIR EVENT LISTENER BARU ---
 }

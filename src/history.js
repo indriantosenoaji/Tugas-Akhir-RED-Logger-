@@ -230,12 +230,58 @@ async function loadSessionDetails(sessionIndex) {
     tableHTML += `</tbody></table>`;
     detailContentEl.innerHTML = tableHTML;
 
-    // Atur ulang event listener untuk tombol download
-    const newDownloadButton = downloadButton.cloneNode(true);
-    downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
-    newDownloadButton.addEventListener("click", async () => {
-      /* ... logika download ... */
-    });
+      if (details.length > 0) {
+            downloadButton.style.display = 'flex';
+            
+            const newDownloadButton = downloadButton.cloneNode(true);
+            downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
+            
+            // --- PERBAIKAN LOGIKA DENGAN ANIMASI LOADING DI SINI ---
+            newDownloadButton.addEventListener('click', async () => {
+                const originalButtonContent = newDownloadButton.innerHTML;
+                const downloadUrl = `${MASTER_WEB_APP_URL}?action=download_csv&sessionId=${sessionData.SesiID}`;
+
+                // 1. Ubah tombol ke status loading
+                newDownloadButton.disabled = true;
+                newDownloadButton.innerHTML = `<span class="loader"></span><span>Mengunduh...</span>`;
+
+                try {
+                    const response = await fetch(downloadUrl);
+                    const blob = await response.blob();
+                    
+                    if (response.status !== 200) {
+                       throw new Error("Gagal mengunduh file dari server.");
+                    }
+
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    let fileName = `Export_${sessionData.SesiID}.csv`;
+                    if (contentDisposition && contentDisposition.indexOf('attachment') !== -1) {
+                        const fileNameMatch = contentDisposition.match(/filename="(.+)"/);
+                        if (fileNameMatch && fileNameMatch.length === 2)
+                            fileName = fileNameMatch[1];
+                    }
+                    a.download = fileName;
+                    
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+
+                } catch (error) {
+                    console.error("Download failed:", error);
+                    alert("Gagal mengunduh file. Silakan coba lagi.");
+                } finally {
+                    // 2. Kembalikan tombol ke status semula
+                    newDownloadButton.disabled = false;
+                    newDownloadButton.innerHTML = originalButtonContent;
+                }
+            });}
   } catch (error) {
     detailContentEl.innerHTML = `<p class="error" style="text-align: center; padding: 2rem 0;">Gagal memuat detail pengukuran.</p>`;
     console.error(
