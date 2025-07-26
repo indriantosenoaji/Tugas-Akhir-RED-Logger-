@@ -13,6 +13,12 @@
   --accent-blue: #3b82f6;
   --shadow-color: rgba(0, 0, 0, 0.3);
   --border-green: rgba(16, 185, 129, 0.3);
+
+  /* Earth tone colors */
+  --earth-red: #d97757;
+  --earth-red-dark: #c2633a;
+  --earth-orange: #e67e22;
+  --earth-orange-dark: #d35400;
 }
 
 * {
@@ -95,8 +101,33 @@ body {
   cursor: pointer;
 }
 .btn-finish {
-  background-color: var(--accent-red);
+  background-color: var(--earth-red);
   color: var(--bg-primary);
+  transition: background-color 0.3s ease;
+}
+
+.btn-finish:hover {
+  background-color: var(--earth-red-dark);
+}
+
+.btn-logout {
+  background-color: var(--earth-orange) !important;
+  color: var(--bg-primary) !important;
+  transition: background-color 0.3s ease;
+}
+
+.btn-logout:hover {
+  background-color: var(--earth-orange-dark) !important;
+}
+
+.btn-reset {
+  background-color: var(--accent-yellow);
+  color: var(--bg-primary);
+  transition: background-color 0.3s ease;
+}
+
+.btn-reset:hover {
+  background-color: #e67e22;
 }
 
 .card {
