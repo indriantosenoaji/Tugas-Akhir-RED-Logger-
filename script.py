@@ -71,18 +71,18 @@ def send_data_to_spreadsheet(jumlah_data=50):
             print(f"❌ [Surya/Angin] Terjadi error koneksi: {e}")
 
         # 2. Kirim data ke Spreadsheet Air
-        try:
-            params_air = {
-                "lat": dummy_data["lat"], "lon": dummy_data["lon"],
-                "nomorUrutData": dummy_data["nomorUrutData"],
-                "KecepatanAir": dummy_data["KecepatanAir"],
-                "kedalamanAir": dummy_data["kedalamanAir"]
-            }
-            response_air = requests.get(URL_AIR, params=params_air, timeout=15)
-            response_air.raise_for_status()
-            print(f"✅ [Air] Berhasil: {response_air.text}")
-        except requests.exceptions.RequestException as e:
-            print(f"❌ [Air] Terjadi error koneksi: {e}")
+        # try:
+        #     params_air = {
+        #         "lat": dummy_data["lat"], "lon": dummy_data["lon"],
+        #         "nomorUrutData": dummy_data["nomorUrutData"],
+        #         "KecepatanAir": dummy_data["KecepatanAir"],
+        #         "kedalamanAir": dummy_data["kedalamanAir"]
+        #     }
+        #     response_air = requests.get(URL_AIR, params=params_air, timeout=15)
+        #     response_air.raise_for_status()
+        #     print(f"✅ [Air] Berhasil: {response_air.text}")
+        # except requests.exceptions.RequestException as e:
+        #     print(f"❌ [Air] Terjadi error koneksi: {e}")
             
         # --- PERUBAHAN DI SINI ---
         # Jeda 1 detik sebelum mengirim set data berikutnya

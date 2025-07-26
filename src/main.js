@@ -532,10 +532,8 @@ function setupEventListeners() {
   const finishButton = document.getElementById("finishButton");
   if (finishButton) {
     finishButton.addEventListener("click", async () => {
-      // Tambahkan loading state
       const originalContent = finishButton.innerHTML;
 
-      // Wrap content untuk loading animation
       finishButton.innerHTML = `
         <div class="btn-content">${originalContent}</div>
         <div class="loading-spinner"></div>
@@ -547,7 +545,6 @@ function setupEventListeners() {
       try {
         await handleControlClick("finish_session");
       } finally {
-        // Restore original state
         finishButton.classList.remove("btn-loading");
         finishButton.disabled = false;
         finishButton.innerHTML = originalContent;
@@ -557,10 +554,8 @@ function setupEventListeners() {
 
   if (modalArchiveButton) {
     modalArchiveButton.addEventListener("click", async () => {
-      // Tambahkan loading state
       const originalContent = modalArchiveButton.innerHTML;
 
-      // Wrap content untuk loading animation
       modalArchiveButton.innerHTML = `
         <div class="btn-content">${originalContent}</div>
         <div class="loading-spinner"></div>
@@ -574,7 +569,6 @@ function setupEventListeners() {
         isLimitReached = false;
         limitModal.style.display = "none";
       } finally {
-        // Restore original state
         modalArchiveButton.classList.remove("btn-loading");
         modalArchiveButton.disabled = false;
         modalArchiveButton.innerHTML = originalContent;
