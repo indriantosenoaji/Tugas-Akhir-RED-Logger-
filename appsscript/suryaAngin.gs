@@ -61,8 +61,8 @@ function _finishAndArchiveCurrentSession() {
     const sessionSheet = ssSuryaAngin.getSheetByName(SESSION_SHEET_NAME);
     const lastRow = sessionSheet.getLastRow();
     
-    sessionSheet.getRange(lastRow, 7).setValue("Selesai");
-    sessionSheet.getRange(lastRow, 9).setValue(new Date());
+    sessionSheet.getRange(lastRow, 8).setValue("Selesai");
+    sessionSheet.getRange(lastRow, 10).setValue(new Date());
 
     clearSheetLogData(SPREADSHEET_ID_SURYA_ANGIN);
     clearSheetLogData(SPREADSHEET_ID_AIR);
@@ -84,10 +84,10 @@ function startNewSession(params) {
     const lastSessionNumber = lastRow < 2 ? 0 : parseInt(sessionSheet.getRange(lastRow, 1).getValue().split(" ")[1] || '0');
     const newSessionId = "Sesi " + (lastSessionNumber + 1);
     
-    const { projectName, userName, location, projectType, lebarSungaiSegment  } = params;
+    const { projectName, userName, location, titikKoordinat, projectType, lebarSungaiSegment  } = params;
     const startTime = new Date();
 
-    sessionSheet.appendRow([newSessionId, projectName, userName, location, projectType, lebarSungaiSegment, "Aktif", startTime, ""]);
+    sessionSheet.appendRow([newSessionId, projectName, userName, location, titikKoordinat, projectType, lebarSungaiSegment, "Aktif", startTime, ""]);
     
     clearSheetLogData(SPREADSHEET_ID_SURYA_ANGIN);
     clearSheetLogData(SPREADSHEET_ID_AIR);
@@ -189,15 +189,16 @@ function getLastSessionData() {
       return createJsonResponse({ sessionInfo: {}, timeSeriesData: [], dataCount: 0, isFull: false });
     }
 
-    const lastSessionRow = sessionSheet.getRange(lastRowIndex, 1, 1, 6).getValues()[0];
+    const lastSessionRow = sessionSheet.getRange(lastRowIndex, 1, 1, 8).getValues()[0];
     const lastSessionId = lastSessionRow[0];
     const sessionInfo = {
       Sesi_ID: lastSessionRow[0],
       Nama_Proyek: lastSessionRow[1],
       Nama_User: lastSessionRow[2],
       Lokasi_Teks: lastSessionRow[3],
-      ProjectType: lastSessionRow[4],
-      LebarSungaiSegment: lastSessionRow[5]
+      Titik_Koordinat: lastSessionRow[4],
+      ProjectType: lastSessionRow[5],
+      LebarSungaiSegment: lastSessionRow[6]
     };
 
     const projectType = sessionInfo.ProjectType;
@@ -234,8 +235,8 @@ function getLastSessionData() {
     return createJsonResponse({
       sessionInfo: sessionInfo,
       timeSeriesData: combinedData,
-      dataCount: totalDataCount, // <-- DATA BARU
-      isFull: totalDataCount >= DATA_LIMIT // <-- STATUS BARU
+      dataCount: totalDataCount,
+      isFull: totalDataCount >= DATA_LIMIT
     });
 
   } catch (error) {
@@ -292,12 +293,10 @@ function saveDataFromEspSuryaAngin(params) {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID_SURYA_ANGIN);
     const sheet = ss.getSheetByName(LOG_SHEET_NAME);
 
-    // --- PENGECEKAN BATAS DATA ---
     const dataCount = sheet.getLastRow() - 1;
     if (dataCount >= DATA_LIMIT) {
       return ContentService.createTextOutput("Limit reached").setMimeType(ContentService.MimeType.TEXT);
     }
-    // --- AKHIR PENGECEKAN ---
 
     const timestamp = new Date();
     const tanggal = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
@@ -327,7 +326,7 @@ function getActiveSessionId(getLastEvenIfNotActive = false) {
   const lastRow = sessionSheet.getLastRow();
   if (lastRow < 2) return null;
   
-  const lastSessionStatus = sessionSheet.getRange(lastRow, 7).getValue();
+  const lastSessionStatus = sessionSheet.getRange(lastRow, 8).getValue();
   const lastSessionId = sessionSheet.getRange(lastRow, 1).getValue();
   
   if (getLastEvenIfNotActive) {
@@ -416,49 +415,38 @@ function downloadCsv(sessionId) {
   }
 
   try {
-    // 1. Ambil data gabungan dari kedua spreadsheet (logika disamakan dengan getSessionDetails)
     const dataSuryaAngin = getSheetDataAsJSON(SPREADSHEET_ID_SURYA_ANGIN, sessionId, ARCHIVE_SHEET_NAME);
     const dataAir = getSheetDataAsJSON(SPREADSHEET_ID_AIR, sessionId, ARCHIVE_SHEET_NAME);
     const combinedData = [];
     const maxLength = Math.max(dataSuryaAngin.length, dataAir.length);
 
-    // --- PERBAIKAN LOGIKA PENGGABUNGAN DATA ---
     for (let i = 0; i < maxLength; i++) {
       const suryaAnginPoint = dataSuryaAngin[i] || {};
       const airPoint = dataAir[i] || {};
       
       const combinedRow = {
-        // Gunakan waktu dari sumber mana pun yang tersedia
         Waktu: suryaAnginPoint.Waktu || airPoint.Waktu,
-        
-        // Data dari Spreadsheet Surya & Angin
-        LokasiSuryaAngin: suryaAnginPoint.Lokasi, // Buat properti unik
+        LokasiSuryaAngin: suryaAnginPoint.Lokasi,
         IradiasiWm2: suryaAnginPoint.IradiasiWm2,
         SuhuC: suryaAnginPoint.SuhuC,
         Kelembapan: suryaAnginPoint.Kelembapan,
         Kecepatananginms: suryaAnginPoint.Kecepatananginms,
         Arahangin: suryaAnginPoint.Arahangin,
-        
-        // Data dari Spreadsheet Air
-        LokasiAir: airPoint.Lokasi, // Buat properti unik
+        LokasiAir: airPoint.Lokasi,
         KecepatanAirms: airPoint.KecepatanAirms,
         KedalamanAircm: airPoint.KedalamanAircm
       };
       combinedData.push(combinedRow);
     }
-    // --- AKHIR PERBAIKAN ---
 
     if (combinedData.length === 0) {
       return ContentService.createTextOutput("Error: Tidak ada data untuk sesi ini.").setMimeType(ContentService.MimeType.TEXT);
     }
     
-    // 2. Tentukan header CSV
     const allHeaders = ['Waktu', 'Iradiasi (W/m²)', 'Suhu (°C)', 'Kelembapan (%)', 'Kecep. Angin (m/s)', 'Arah Angin', 'Kecep. Air (m/s)', 'Kedal. Air (cm)', 'Lokasi Surya/Angin', 'Lokasi Air'];
     
-    // 3. Ubah data JSON menjadi string CSV
     let csvString = allHeaders.join(',') + '\n';
     combinedData.forEach(row => {
-      // Format waktu agar lebih mudah dibaca di Excel/Sheets
       const formattedTime = row.Waktu ? new Date(row.Waktu).toLocaleString('id-ID', { timeZone: "Asia/Jakarta" }) : '--';
       
       const csvRow = [
@@ -470,17 +458,16 @@ function downloadCsv(sessionId) {
         row.Arahangin || '',
         row.KecepatanAirms || '',
         row.KedalamanAircm || '',
-        `"${row.LokasiSuryaAngin || ''}"`, // Menggunakan properti yang sudah diperbaiki
-        `"${row.LokasiAir || ''}"`      // Menggunakan properti yang sudah diperbaiki
+        `"${row.LokasiSuryaAngin || ''}"`,
+        `"${row.LokasiAir || ''}"`     
       ];
       csvString += csvRow.join(',') + '\n';
     });
 
-    // 4. Buat file CSV untuk diunduh
     const fileName = `Export_${sessionId.replace(/\s/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
     const output = ContentService.createTextOutput(csvString);
     output.setMimeType(ContentService.MimeType.CSV);
-    output.downloadAsFile(fileName); // Metode yang lebih modern untuk unduhan
+    output.downloadAsFile(fileName);
     return output;
 
   } catch (error) {

@@ -14,12 +14,10 @@ function doGet(e) {
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
     const sheet = ss.getSheetByName(LOG_SHEET_NAME);
 
-    // --- PENGECEKAN BATAS DATA ---
     const dataCount = sheet.getLastRow() - 1;
     if (dataCount >= DATA_LIMIT) {
       return ContentService.createTextOutput("Limit reached").setMimeType(ContentService.MimeType.TEXT);
     }
-    // --- AKHIR PENGECEKAN ---
 
     const params = e.parameter;
     const timestamp = new Date();
@@ -48,10 +46,10 @@ function getActiveSessionIdFromMaster() {
     
     if (lastRow < 2) return null;
     
-    const lastSessionStatus = sessionSheet.getRange(lastRow, 7).getValue(); // Kolom 5 = Status
+    const lastSessionStatus = sessionSheet.getRange(lastRow, 8).getValue();
     
     if (lastSessionStatus === 'Aktif') {
-      return sessionSheet.getRange(lastRow, 1).getValue(); // Kolom 1 = Sesi_ID
+      return sessionSheet.getRange(lastRow, 1).getValue();
     }
     
     return null;
