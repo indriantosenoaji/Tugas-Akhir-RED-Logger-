@@ -463,6 +463,16 @@
 
           <label for="location">Lokasi (Teks):</label>
           <input type="text" id="location" name="location" required />
+          <label for="titikKoordinat"
+            >Titik Koordinat (Latitude, Longitude):</label
+          >
+          <input
+            type="text"
+            id="titikKoordinat"
+            name="titikKoordinat"
+            placeholder="contoh: -5.375, 105.271"
+            required
+          />
 
           <label for="projectType">Jenis Pengukuran:</label>
           <select id="projectType" name="projectType" required>
@@ -541,6 +551,7 @@
             projectName: document.getElementById("projectName").value,
             userName: document.getElementById("userName").value,
             location: document.getElementById("location").value,
+            titikKoordinat: document.getElementById("titikKoordinat").value,
             projectType: document.getElementById("projectType").value,
             lebarSungaiSegment:
               document.getElementById("lebarSungaiSegment").value,

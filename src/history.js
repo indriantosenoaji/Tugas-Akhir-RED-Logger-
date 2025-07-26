@@ -144,6 +144,10 @@ async function loadSessionDetails(sessionIndex) {
           sessionData.ProjectType || "--"
         }</span></div>
       </div>
+            <div class="info-item-history">
+        <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M1 12h22M12 1v22"></path></svg>
+        <div><span class="label">Titik Koordinat</span><span class="value">${sessionData.TitikKoordinat || '--'}</span></div>
+      </div>
       ${
         sessionData.ProjectType.includes("air") ||
         sessionData.ProjectType.includes("semua")
