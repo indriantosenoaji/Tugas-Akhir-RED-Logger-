@@ -130,6 +130,49 @@ body {
   background-color: #e67e22;
 }
 
+/* Loading button animation - improved */
+.btn-loading {
+  pointer-events: none;
+  position: relative;
+  transition: opacity 0.2s ease;
+}
+
+.btn-loading .btn-content {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease;
+}
+
+.btn-loading .loading-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin-smooth 0.8s linear infinite;
+  z-index: 1;
+}
+
+/* Untuk tombol dengan background gelap */
+.btn-finish.btn-loading .loading-spinner,
+.btn-logout.btn-loading .loading-spinner {
+  border: 2px solid rgba(26, 27, 38, 0.2);
+  border-top: 2px solid var(--bg-primary);
+}
+
+@keyframes spin-smooth {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 .card {
   background-color: var(--bg-secondary);
   border-radius: 16px;
