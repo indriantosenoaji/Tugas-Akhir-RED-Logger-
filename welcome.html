@@ -24,24 +24,29 @@
         scroll-behavior: smooth;
         height: auto !important;
         min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
       .welcome-section {
         display: flex;
         justify-content: center;
         align-items: center;
         text-align: center;
-        height: 100vh;
+        min-height: 100vh;
         background-color: var(--bg-primary);
         position: relative;
+        padding: 2rem 1rem;
       }
       .welcome-container {
         max-width: 1000px;
-        padding: 8rem;
+        padding: 4rem 2rem;
+        width: 100%;
       }
       .welcome-section h1 {
         font-size: 3rem;
         color: var(--text-primary);
         margin-bottom: 1rem;
+        line-height: 1.2;
       }
       .welcome-section p {
         color: var(--text-secondary);
@@ -62,10 +67,40 @@
         justify-content: center;
       }
 
-      /* Responsivitas untuk mobile */
+      /* Responsivitas untuk tablet */
+      @media (max-width: 1024px) {
+        .welcome-container {
+          padding: 3rem 1.5rem;
+        }
+
+        .welcome-section h1 {
+          font-size: 2.5rem;
+        }
+
+        .action-buttons {
+          margin-top: 40px;
+        }
+      }
+
+      /* Responsivitas untuk mobile landscape */
       @media (max-width: 768px) {
+        .welcome-section {
+          padding: 1.5rem 1rem;
+          min-height: 100vh;
+        }
+
+        .welcome-container {
+          padding: 2rem 1rem;
+        }
+
+        .welcome-section h1 {
+          font-size: 2.2rem;
+          margin-bottom: 1.5rem;
+        }
+
         .action-buttons {
           gap: 1.25rem;
+          margin-top: 30px;
         }
 
         .secondary-buttons {
@@ -76,13 +111,29 @@
 
         .btn-action {
           width: 100%;
-          max-width: 240px;
+          max-width: 280px;
+          min-width: 200px;
         }
       }
 
+      /* Responsivitas untuk mobile portrait */
       @media (max-width: 480px) {
+        .welcome-section {
+          padding: 1rem 0.75rem;
+        }
+
+        .welcome-container {
+          padding: 1.5rem 0.75rem;
+        }
+
+        .welcome-section h1 {
+          font-size: 1.8rem;
+          margin-bottom: 1rem;
+        }
+
         .action-buttons {
           gap: 1rem;
+          margin-top: 25px;
         }
 
         .secondary-buttons {
@@ -92,12 +143,164 @@
         .btn-action {
           padding: 0.6rem 1.25rem;
           font-size: 0.85rem;
-          max-width: 220px;
+          max-width: 240px;
+          min-width: 180px;
         }
 
         .btn-primary {
           padding: 0.8rem 1.5rem !important;
           font-size: 1rem !important;
+        }
+      }
+
+      /* Responsivitas untuk mobile kecil */
+      @media (max-width: 360px) {
+        .welcome-section h1 {
+          font-size: 1.6rem;
+        }
+
+        .btn-action {
+          padding: 0.5rem 1rem;
+          font-size: 0.8rem;
+          max-width: 220px;
+          min-width: 160px;
+        }
+
+        .btn-primary {
+          padding: 0.7rem 1.25rem !important;
+          font-size: 0.9rem !important;
+        }
+      }
+
+      /* Responsivitas untuk about section */
+      @media (max-width: 768px) {
+        .about-section {
+          padding: 1rem !important;
+        }
+
+        .hero-section {
+          padding: 3rem 1rem !important;
+        }
+
+        .hero-section h1 {
+          font-size: 2.5rem !important;
+        }
+
+        .hero-section h2 {
+          font-size: 2.5rem !important;
+        }
+
+        .hero-section p {
+          font-size: 1rem !important;
+          padding: 0 1rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .hero-section {
+          padding: 2rem 0.75rem !important;
+        }
+
+        .hero-section h1,
+        .hero-section h2 {
+          font-size: 2rem !important;
+          line-height: 1.2 !important;
+        }
+
+        .hero-section p {
+          font-size: 0.9rem !important;
+          padding: 0 0.5rem;
+        }
+
+        .bg-gray-800 {
+          padding: 1.5rem !important;
+          margin: 0.5rem !important;
+        }
+
+        .grid {
+          grid-template-columns: 1fr !important;
+          gap: 1rem !important;
+        }
+
+        .max-w-5xl,
+        .max-w-6xl {
+          padding: 0 1rem !important;
+        }
+
+        /* Team cards responsive */
+        .grid-cols-1.sm\\:grid-cols-2.md\\:grid-cols-3,
+        .grid-cols-1.md\\:grid-cols-2 {
+          grid-template-columns: 1fr !important;
+        }
+
+        .grid-cols-1.md\\:grid-cols-3 {
+          grid-template-columns: 1fr !important;
+        }
+
+        /* Text sizing for mobile */
+        .text-3xl {
+          font-size: 1.5rem !important;
+        }
+
+        .text-2xl {
+          font-size: 1.25rem !important;
+        }
+
+        .text-xl {
+          font-size: 1.1rem !important;
+        }
+      }
+
+      /* Touch-friendly improvements */
+      @media (hover: none) and (pointer: coarse) {
+        .btn-action {
+          min-height: 44px;
+          touch-action: manipulation;
+        }
+
+        .btn-action:active {
+          transform: scale(0.98);
+        }
+
+        .btn-primary:active {
+          transform: scale(0.98) translateY(-1px);
+        }
+      }
+
+      /* Landscape orientation pada mobile */
+      @media screen and (max-height: 500px) and (orientation: landscape) {
+        .welcome-section {
+          padding: 1rem 0.5rem;
+        }
+
+        .welcome-container {
+          padding: 1rem 0.5rem;
+        }
+
+        .welcome-section h1 {
+          font-size: 1.8rem;
+          margin-bottom: 0.75rem;
+        }
+
+        .action-buttons {
+          margin-top: 20px;
+          gap: 0.75rem;
+        }
+
+        .secondary-buttons {
+          flex-direction: row;
+          gap: 0.5rem;
+        }
+
+        .btn-action {
+          padding: 0.5rem 1rem;
+          font-size: 0.8rem;
+          max-width: 180px;
+        }
+
+        .btn-primary {
+          padding: 0.6rem 1.2rem !important;
+          font-size: 0.9rem !important;
         }
       }
       .btn-action {

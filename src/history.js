@@ -56,7 +56,7 @@ async function loadHistoryPage() {
     const response = await fetch(
       `${MASTER_WEB_APP_URL}?action=get_all_sessions`
     );
-    allSessionsData = await response.json(); // Simpan data ke cache
+    allSessionsData = await response.json();
     if (allSessionsData.status === "error")
       throw new Error(allSessionsData.message);
 
@@ -64,7 +64,7 @@ async function loadHistoryPage() {
     allSessionsData.forEach((session, index) => {
       const li = document.createElement("li");
       li.className = "session-list-item";
-      li.dataset.sessionIndex = index; // Gunakan index sebagai referensi
+      li.dataset.sessionIndex = index;
 
       li.innerHTML = `
         <h4>${session.NamaProyek} (${session.SesiID})</h4>
@@ -74,7 +74,7 @@ async function loadHistoryPage() {
         )}</small></p>`;
 
       li.addEventListener("click", () => {
-        loadSessionDetails(index); // Kirim index sesi yang dipilih
+        loadSessionDetails(index);
         document
           .querySelectorAll(".session-list-item")
           .forEach((item) => item.classList.remove("active"));
@@ -105,11 +105,9 @@ async function loadSessionDetails(sessionIndex) {
       ? `${lebarSungaiValue} m`
       : "0 m";
 
-  // Tampilkan view detail dan sembunyikan placeholder
   placeholder.style.display = "none";
   detailView.style.display = "flex";
 
-  // 1. Isi Panel Informasi
   infoPanel.innerHTML = `
       <div class="info-item-history">
         <svg class="icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
@@ -162,7 +160,6 @@ async function loadSessionDetails(sessionIndex) {
       }
     `;
 
-  // 2. Tampilkan status loading & muat data tabel
   detailContentEl.innerHTML = `<p style="text-align: center; padding: 2rem 0;">Memuat data pengukuran...</p>`;
 
   try {
@@ -176,7 +173,6 @@ async function loadSessionDetails(sessionIndex) {
       return;
     }
 
-    // --- (Logika pembuatan tabel dinamis yang sudah ada sebelumnya) ---
     const allColumns = [
       { header: "Waktu", key: "Waktu", type: "always" },
       { header: "Iradiasi", key: "IradiasiWm2", unit: "W/m²", type: "surya" },
@@ -240,12 +236,10 @@ async function loadSessionDetails(sessionIndex) {
             const newDownloadButton = downloadButton.cloneNode(true);
             downloadButton.parentNode.replaceChild(newDownloadButton, downloadButton);
             
-            // --- PERBAIKAN LOGIKA DENGAN ANIMASI LOADING DI SINI ---
             newDownloadButton.addEventListener('click', async () => {
                 const originalButtonContent = newDownloadButton.innerHTML;
                 const downloadUrl = `${MASTER_WEB_APP_URL}?action=download_csv&sessionId=${sessionData.SesiID}`;
 
-                // 1. Ubah tombol ke status loading
                 newDownloadButton.disabled = true;
                 newDownloadButton.innerHTML = `<span class="loader"></span><span>Mengunduh...</span>`;
 
@@ -281,7 +275,6 @@ async function loadSessionDetails(sessionIndex) {
                     console.error("Download failed:", error);
                     alert("Gagal mengunduh file. Silakan coba lagi.");
                 } finally {
-                    // 2. Kembalikan tombol ke status semula
                     newDownloadButton.disabled = false;
                     newDownloadButton.innerHTML = originalButtonContent;
                 }
