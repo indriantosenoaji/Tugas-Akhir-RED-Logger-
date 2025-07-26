@@ -45,18 +45,16 @@ function initializeDashboard() {
   initializeCharts();
   updateLiveTime();
 
-  // Ambil elemen modal baru
   limitModal = document.getElementById("limitReachedModal");
   modalArchiveButton = document.getElementById("modalArchiveButton");
   modalResetButton = document.getElementById("modalResetButton");
 
   fetchAndUpdateDashboard();
-  // Perbarui interval agar tidak berjalan jika limit tercapai
   setInterval(() => {
     if (!isLimitReached) {
       fetchAndUpdateDashboard();
     }
-  }, 1000); // Percepat interval untuk responsifitas
+  }, 1000);
   setInterval(updateLiveTime, 500);
 }
 
@@ -317,8 +315,8 @@ function updateUI(data) {
     yAxis: { type: "value", splitLine: { lineStyle: { color: "#4b5563" } } },
     grid: {
       left: "3%",
-      right: "8%",
-      bottom: "18%",
+      right: "4%",
+      bottom: "5%",
       top: "15%",
       containLabel: true,
     },
@@ -543,23 +541,21 @@ function setupEventListeners() {
     });
   }
 
-  // --- EVENT LISTENER BARU UNTUK TOMBOL MODAL ---
   if (modalArchiveButton) {
     modalArchiveButton.addEventListener("click", () => {
       handleControlClick("finish_session");
-      isLimitReached = false; // Reset status
-      limitModal.style.display = "none"; // Sembunyikan modal
+      isLimitReached = false;
+      limitModal.style.display = "none";
     });
   }
 
   if (modalResetButton) {
     modalResetButton.addEventListener("click", () => {
       handleControlClick("reset_log");
-      isLimitReached = false; // Reset status
-      limitModal.style.display = "none"; // Sembunyikan modal
+      isLimitReached = false;
+      limitModal.style.display = "none";
     });
   }
-  // --- AKHIR EVENT LISTENER BARU ---
 }
 
 async function handleControlClick(action) {
