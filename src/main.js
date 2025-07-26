@@ -533,14 +533,6 @@ function setupEventListeners() {
     .getElementById("finishButton")
     ?.addEventListener("click", () => handleControlClick("finish_session"));
 
-  const sidebarDummyButton = document.getElementById("sidebarDummyButton");
-  if (sidebarDummyButton) {
-    sidebarDummyButton.addEventListener("click", (e) => {
-      e.preventDefault();
-      handleControlClick("send_dummy_data");
-    });
-  }
-
   if (modalArchiveButton) {
     modalArchiveButton.addEventListener("click", () => {
       handleControlClick("finish_session");
