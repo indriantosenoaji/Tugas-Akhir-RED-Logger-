@@ -27,8 +27,6 @@ let map;
 let marker;
 const charts = {};
 let windArrow, windDirectionText;
-let limitModal, modalArchiveButton, modalResetButton;
-let isLimitReached = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   const dashboardPage = document.getElementById("page-dashboard");
@@ -44,17 +42,8 @@ function initializeDashboard() {
   initializeMap();
   initializeCharts();
   updateLiveTime();
-
-  limitModal = document.getElementById("limitReachedModal");
-  modalArchiveButton = document.getElementById("modalArchiveButton");
-  modalResetButton = document.getElementById("modalResetButton");
-
   fetchAndUpdateDashboard();
-  setInterval(() => {
-    if (!isLimitReached) {
-      fetchAndUpdateDashboard();
-    }
-  }, 1000);
+  setInterval(fetchAndUpdateDashboard, 1000); 
   setInterval(updateLiveTime, 500);
 }
 
@@ -159,17 +148,9 @@ async function fetchAndUpdateDashboard() {
 }
 
 function updateUI(data) {
-  const { sessionInfo, timeSeriesData, dataCount, isFull } = data;
+  const { sessionInfo, timeSeriesData } = data;
   const projectType = sessionInfo?.ProjectType || "";
   const sessionProjectNameEl = document.getElementById("sessionProjectName");
-
-  if (isFull) {
-    isLimitReached = true;
-    limitModal.style.display = "block";
-  } else {
-    isLimitReached = false;
-    limitModal.style.display = "none";
-  }
 
   if (sessionProjectNameEl && sessionInfo) {
     sessionProjectNameEl.textContent = sessionInfo.Nama_Proyek;
@@ -549,38 +530,6 @@ function setupEventListeners() {
         finishButton.disabled = false;
         finishButton.innerHTML = originalContent;
       }
-    });
-  }
-
-  if (modalArchiveButton) {
-    modalArchiveButton.addEventListener("click", async () => {
-      const originalContent = modalArchiveButton.innerHTML;
-
-      modalArchiveButton.innerHTML = `
-        <div class="btn-content">${originalContent}</div>
-        <div class="loading-spinner"></div>
-      `;
-
-      modalArchiveButton.classList.add("btn-loading");
-      modalArchiveButton.disabled = true;
-
-      try {
-        await handleControlClick("finish_session");
-        isLimitReached = false;
-        limitModal.style.display = "none";
-      } finally {
-        modalArchiveButton.classList.remove("btn-loading");
-        modalArchiveButton.disabled = false;
-        modalArchiveButton.innerHTML = originalContent;
-      }
-    });
-  }
-
-  if (modalResetButton) {
-    modalResetButton.addEventListener("click", () => {
-      handleControlClick("reset_log");
-      isLimitReached = false;
-      limitModal.style.display = "none";
     });
   }
 }
