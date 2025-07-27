@@ -2,7 +2,6 @@ const SPREADSHEET_ID_AIR = '1unmpiQsy5mhcMIwP25iWp4iDT-5CtDN1A8SGBuzy5Ks';
 const SPREADSHEET_ID_SURYA_ANGIN = '15L4Od-FhS6yJxZVc9C1TYDyO-7A_wOcgSYDp6fB_OV8'; 
 const LOG_SHEET_NAME = 'LogData';
 const SESSION_SHEET_NAME = 'Project_Sessions';
-const DATA_LIMIT = 40;
 
 function doGet(e) {
   try {
@@ -13,11 +12,6 @@ function doGet(e) {
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
     const sheet = ss.getSheetByName(LOG_SHEET_NAME);
-
-    const dataCount = sheet.getLastRow() - 1;
-    if (dataCount >= DATA_LIMIT) {
-      return ContentService.createTextOutput("Limit reached").setMimeType(ContentService.MimeType.TEXT);
-    }
 
     const params = e.parameter;
     const timestamp = new Date();

@@ -3,7 +3,6 @@ const SPREADSHEET_ID_AIR = '1unmpiQsy5mhcMIwP25iWp4iDT-5CtDN1A8SGBuzy5Ks';
 const LOG_SHEET_NAME = 'LogData';
 const ARCHIVE_SHEET_NAME = 'Archive';
 const SESSION_SHEET_NAME = 'Project_Sessions';
-const DATA_LIMIT = 40;
 
 function doGet(e) {
   const action = e.parameter.action;
@@ -37,8 +36,6 @@ function doPost(e) {
       }
       _finishAndArchiveCurrentSession();
       return ContentService.createTextOutput("Data berhasil diarsipkan untuk Sesi: " + activeSessionId).setMimeType(ContentService.MimeType.TEXT);
-    case 'reset_log':
-      return resetLog();
     case 'send_dummy_data':
       return saveDummyData();
     default:
@@ -72,6 +69,7 @@ function _finishAndArchiveCurrentSession() {
     Logger.log("Gagal mengarsipkan sesi aktif secara otomatis: " + e.message);
   }
 }
+
 
 function startNewSession(params) {
   try {
@@ -186,11 +184,13 @@ function getLastSessionData() {
     const lastRowIndex = sessionSheet.getLastRow();
 
     if (lastRowIndex < 2) {
-      return createJsonResponse({ sessionInfo: {}, timeSeriesData: [], dataCount: 0, isFull: false });
+      return createJsonResponse({ sessionInfo: { Nama_Proyek: "Belum Ada Sesi" }, timeSeriesData: [], sessionStatus: 'Tidak Ada' });
     }
 
     const lastSessionRow = sessionSheet.getRange(lastRowIndex, 1, 1, 8).getValues()[0];
     const lastSessionId = lastSessionRow[0];
+    const sessionStatus = lastSessionRow[7]; 
+
     const sessionInfo = {
       Sesi_ID: lastSessionRow[0],
       Nama_Proyek: lastSessionRow[1],
@@ -201,42 +201,30 @@ function getLastSessionData() {
       LebarSungaiSegment: lastSessionRow[6]
     };
 
-    const projectType = sessionInfo.ProjectType;
-    let dataSuryaAngin = [], dataAir = [];
-    let dataCountSuryaAngin = 0, dataCountAir = 0;
+    let timeSeriesData = [];
+    if (sessionStatus === 'Aktif') {
+        const projectType = sessionInfo.ProjectType;
+        let dataSuryaAngin = [], dataAir = [];
 
-    if (projectType.includes('surya') || projectType.includes('angin') || projectType === 'semua') {
-        dataSuryaAngin = getSheetDataAsJSON(SPREADSHEET_ID_SURYA_ANGIN, lastSessionId);
-        dataCountSuryaAngin = dataSuryaAngin.length;
-    }
-    if (projectType.includes('air') || projectType === 'semua') {
-        dataAir = getSheetDataAsJSON(SPREADSHEET_ID_AIR, lastSessionId);
-        dataCountAir = dataAir.length;
-    }
+        if (projectType.includes('surya') || projectType.includes('angin') || projectType === 'semua') {
+            dataSuryaAngin = getSheetDataAsJSON(SPREADSHEET_ID_SURYA_ANGIN, lastSessionId);
+        }
+        if (projectType.includes('air') || projectType.includes('semua')) {
+            dataAir = getSheetDataAsJSON(SPREADSHEET_ID_AIR, lastSessionId);
+        }
 
-    const combinedData = [];
-    const maxLength = Math.max(dataSuryaAngin.length, dataAir.length);
-
-    for (let i = 0; i < maxLength; i++) {
-      const suryaAnginPoint = dataSuryaAngin[i] || {};
-      const airPoint = dataAir[i] || {};
-      const combinedRow = {
-        Waktu: suryaAnginPoint.Waktu || airPoint.Waktu, Lokasi: suryaAnginPoint.Lokasi || airPoint.Lokasi,
-        IradiasiWm2: suryaAnginPoint.IradiasiWm2, SuhuC: suryaAnginPoint.SuhuC,
-        Kelembapan: suryaAnginPoint.Kelembapan, Kecepatananginms: suryaAnginPoint.Kecepatananginms,
-        Arahangin: suryaAnginPoint.Arahangin, KecepatanAirms: airPoint.KecepatanAirms,
-        KedalamanAircm: airPoint.KedalamanAircm
-      };
-      combinedData.push(combinedRow);
+        const maxLength = Math.max(dataSuryaAngin.length, dataAir.length);
+        for (let i = 0; i < maxLength; i++) {
+            const suryaAnginPoint = dataSuryaAngin[i] || {};
+            const airPoint = dataAir[i] || {};
+            timeSeriesData.push({ ...suryaAnginPoint, ...airPoint });
+        }
     }
-    
-    const totalDataCount = Math.max(dataCountSuryaAngin, dataCountAir);
 
     return createJsonResponse({
       sessionInfo: sessionInfo,
-      timeSeriesData: combinedData,
-      dataCount: totalDataCount,
-      isFull: totalDataCount >= DATA_LIMIT
+      timeSeriesData: timeSeriesData,
+      sessionStatus: sessionStatus
     });
 
   } catch (error) {
@@ -292,11 +280,6 @@ function saveDataFromEspSuryaAngin(params) {
     
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID_SURYA_ANGIN);
     const sheet = ss.getSheetByName(LOG_SHEET_NAME);
-
-    const dataCount = sheet.getLastRow() - 1;
-    if (dataCount >= DATA_LIMIT) {
-      return ContentService.createTextOutput("Limit reached").setMimeType(ContentService.MimeType.TEXT);
-    }
 
     const timestamp = new Date();
     const tanggal = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
