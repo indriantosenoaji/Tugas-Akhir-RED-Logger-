@@ -90,6 +90,18 @@ function startNewSession(params) {
     clearSheetLogData(SPREADSHEET_ID_SURYA_ANGIN);
     clearSheetLogData(SPREADSHEET_ID_AIR);
 
+    const tanggal = Utilities.formatDate(startTime, ssSuryaAngin.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+    const waktu = Utilities.formatDate(startTime, ssSuryaAngin.getSpreadsheetTimeZone(), "HH:mm:ss");
+
+    const initialDataRow = [newSessionId, Date.now(), tanggal, waktu, titikKoordinat];
+
+    const sheetSuryaAngin = ssSuryaAngin.getSheetByName(LOG_SHEET_NAME);
+    const ssAir = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
+    const sheetAir = ssAir.getSheetByName(LOG_SHEET_NAME);
+
+    sheetSuryaAngin.appendRow(initialDataRow);
+    sheetAir.appendRow(initialDataRow);
+
     return createJsonResponse({ status: 'success', message: `Sesi baru '${newSessionId}' untuk proyek '${projectName}' telah dimulai.` });
   } catch (error) {
     Logger.log("Error in startNewSession: " + error.message);
@@ -273,24 +285,33 @@ function saveDummyData() {
 
 function saveDataFromEspSuryaAngin(params) {
   try {
-    const activeSessionId = getActiveSessionId();
-    if (!activeSessionId) {
+    const ssSuryaAngin = SpreadsheetApp.openById(SPREADSHEET_ID_SURYA_ANGIN);
+    const sessionSheet = ssSuryaAngin.getSheetByName(SESSION_SHEET_NAME);
+    const lastRow = sessionSheet.getLastRow();
+    
+    if (lastRow < 2 || sessionSheet.getRange(lastRow, 8).getValue() !== 'Aktif') {
       return ContentService.createTextOutput("Error: Tidak ada sesi pengukuran yang aktif.").setMimeType(ContentService.MimeType.TEXT);
     }
     
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID_SURYA_ANGIN);
-    const sheet = ss.getSheetByName(LOG_SHEET_NAME);
-
+    const activeSessionId = sessionSheet.getRange(lastRow, 1).getValue();
+    const titikKoordinat = sessionSheet.getRange(lastRow, 5).getValue();
+    const lokasi = titikKoordinat || `${params.lat},${params.lon}`;
+    
+    const sheet = ssSuryaAngin.getSheetByName(LOG_SHEET_NAME);
     const timestamp = new Date();
-    const tanggal = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
-    const waktu = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "HH:mm:ss");
-    const lokasi = `${params.lat},${params.lon}`;
+    const tanggal = Utilities.formatDate(timestamp, ssSuryaAngin.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+    const waktu = Utilities.formatDate(timestamp, ssSuryaAngin.getSpreadsheetTimeZone(), "HH:mm:ss");
+    
     let arahAnginTeks = "Tidak Dikenal";
     switch (params.arahAnginKode) {
-      case '1': arahAnginTeks = "Utara"; break; case '2': arahAnginTeks = "Timur Laut"; break;
-      case '3': arahAnginTeks = "Timur"; break; case '4': arahAnginTeks = "Tenggara"; break;
-      case '5': arahAnginTeks = "Selatan"; break; case '6': arahAnginTeks = "Barat Daya"; break;
-      case '7': arahAnginTeks = "Barat"; break; case '8': arahAnginTeks = "Barat Laut"; break;
+      case '1': arahAnginTeks = "Utara"; break;
+      case '2': arahAnginTeks = "Timur Laut"; break;
+      case '3': arahAnginTeks = "Timur"; break;
+      case '4': arahAnginTeks = "Tenggara"; break;
+      case '5': arahAnginTeks = "Selatan"; break;
+      case '6': arahAnginTeks = "Barat Daya"; break;
+      case '7': arahAnginTeks = "Barat"; break;
+      case '8': arahAnginTeks = "Barat Laut"; break;
     }
     const dataRow = [
       activeSessionId, params.nomorUrutData, tanggal, waktu, lokasi, params.iradiasiMatahari,

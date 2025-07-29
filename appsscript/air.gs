@@ -5,26 +5,32 @@ const SESSION_SHEET_NAME = 'Project_Sessions';
 
 function doGet(e) {
   try {
-    const activeSessionId = getActiveSessionIdFromMaster();
-    if (!activeSessionId) {
+    const ssSuryaAngin = SpreadsheetApp.openById(SPREADSHEET_ID_SURYA_ANGIN);
+    const sessionSheet = ssSuryaAngin.getSheetByName(SESSION_SHEET_NAME);
+    const lastRow = sessionSheet.getLastRow();
+
+    if (lastRow < 2 || sessionSheet.getRange(lastRow, 8).getValue() !== 'Aktif') {
       return ContentService.createTextOutput("Error: Tidak ada sesi pengukuran yang aktif.").setMimeType(ContentService.MimeType.TEXT);
     }
-
-    const ss = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
-    const sheet = ss.getSheetByName(LOG_SHEET_NAME);
-
+    
+    const activeSessionId = sessionSheet.getRange(lastRow, 1).getValue();
+    const titikKoordinat = sessionSheet.getRange(lastRow, 5).getValue();
     const params = e.parameter;
+    const lokasi = titikKoordinat || `${params.lat},${params.lon}`;
+
+    const ssAir = SpreadsheetApp.openById(SPREADSHEET_ID_AIR);
+    const sheetAir = ssAir.getSheetByName(LOG_SHEET_NAME);
+    
     const timestamp = new Date();
-    const tanggal = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "yyyy-MM-dd");
-    const waktu = Utilities.formatDate(timestamp, ss.getSpreadsheetTimeZone(), "HH:mm:ss");
-    const lokasi = `${params.lat},${params.lon}`;
+    const tanggal = Utilities.formatDate(timestamp, ssAir.getSpreadsheetTimeZone(), "yyyy-MM-dd");
+    const waktu = Utilities.formatDate(timestamp, ssAir.getSpreadsheetTimeZone(), "HH:mm:ss");
     
     const dataRow = [
       activeSessionId,
       params.nomorUrutData, tanggal, waktu, lokasi, params.KecepatanAir, params.kedalamanAir
     ];
 
-    sheet.appendRow(dataRow);
+    sheetAir.appendRow(dataRow);
 
     return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
   } catch (error) {
